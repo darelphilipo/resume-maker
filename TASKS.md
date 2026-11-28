@@ -21,13 +21,21 @@ _empty
 _empty
 
 ## Queue (Ready for Next Run)
-- [ ] P0: Fix `Save PDF` hover tooltip rendering behind the Preview `Review ▾` button (`src/components/editor/EditorWorkspace.tsx`, `src/components/preview/PrintTriggerButton.tsx`).
-  1. Raise the top editor `<header>` stacking context in `EditorWorkspace.tsx` to `relative z-40` (and keep the `Save PDF` tooltip at `z-50`) so the print tooltip and `Export ▾` menu always layer cleanly above the Preview toolbar (`Review ▾`, `Fit 1p`).
-
-
 
 ## Done
 <!-- Move completed items here with YYYY-MM-DD, 1-line summary, and files touched -->
+
+- [x] 2026-11-28 — The `Save PDF` print tip and export menu now paint above the
+  Preview toolbar instead of behind `Review ▾`. The top editor `<header>` owns
+  `relative z-40` (it no longer shares the Preview mode row's `z-20`), and the
+  tooltip is `z-50`, so hovering/focusing **Save PDF** on desktop shows the
+  paper-size and headers/footers reminder in full. Added regressions for the
+  header stacking context and the tooltip layer. Verified `npm run typecheck`,
+  `npm test` (1341 pass, 118 files), `npm run lint`. Files:
+  `src/components/editor/EditorWorkspace.tsx` (+ test),
+  `src/components/preview/PrintTriggerButton.tsx` (+ test), `CONTEXT.md`,
+  `TASKS.md`. Playwright remains sandbox-blocked, so the real desktop hover
+  layering is browser-unverified.
 
 - [x] 2026-11-28 — `Fit 1p` no longer snaps back to 100% on a slightly
   overflowing resume. `shouldResetFitScale` now divides by `currentFitScale²`

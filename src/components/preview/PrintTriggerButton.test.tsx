@@ -26,7 +26,7 @@ describe("PrintTriggerButton", () => {
     expect(tip).toHaveTextContent(
       "turn off “Headers and footers” in the print dialog",
     );
-    expect(tip).toHaveClass("absolute", "invisible", "opacity-0");
+    expect(tip).toHaveClass("absolute", "invisible", "opacity-0", "z-50");
     expect(tip).toHaveClass("pointer-fine:group-hover:visible");
     expect(button).toHaveAttribute("aria-describedby", tip.id);
     // Save PDF is the one solid primary action in the editor header.

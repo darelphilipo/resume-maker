@@ -2191,6 +2191,15 @@ rediscover.
          comfortably fits. Do not go back to comparing doc references (every
          patch is a new object) or to the linear estimate.
 
+    135. **The editor header owns the top stacking context, not the Preview row.**
+         The top `<header>` and the desktop Preview mode row both used `z-20`, so
+         the later-in-DOM Preview toolbar painted over anything escaping the
+         header — the **Save PDF** print tip (`z-30` inside that context) vanished
+         behind `Review ▾`. The header is now `relative z-40` (it never scrolls,
+         so the old `sticky top-0` was doing nothing) and the tooltip is `z-50`.
+         Keep the header above the Preview toolbar's `lg:z-20` whenever a header
+         popover, menu, or tooltip is added.
+
 ## Verification and tooling
 
 ```powershell
@@ -2255,6 +2264,23 @@ npx playwright test    # e2e; needs a dev server on :3000
 ## Session Log
 
 <!-- Newest first. One entry per run. Keep the 10 most recent. -->
+
+### 2026-11-28 — Save PDF print tip paints above the Preview toolbar
+- Task: top Queue item (P0), moved to In Progress with a plan and target paths.
+- Change: the top editor `<header>` changed from `sticky top-0 z-20` to
+  `relative z-40` (it lives in a non-scrolling fixed shell, so sticky was inert),
+  and `PrintTriggerButton`'s tooltip moved from `z-30` to `z-50`. Previously the
+  header and the desktop Preview mode row shared `z-20`, so the later-in-DOM
+  toolbar covered the tooltip. Decision #135; README already described the tip.
+- Tests: `PrintTriggerButton.test.tsx` now asserts the `z-50` layer, and
+  `EditorWorkspace.test.tsx` asserts the header's `relative z-40` stacking
+  context (and that it no longer has `sticky`/`z-20`). `npm run typecheck` clean;
+  `npm test` 1341 pass across 118 files; `npm run lint` clean.
+- Note: Playwright remains sandbox-blocked, so the real desktop hover layering is
+  browser-unverified.
+- Files: `src/components/editor/EditorWorkspace.tsx` (+ test),
+  `src/components/preview/PrintTriggerButton.tsx` (+ test), `CONTEXT.md`,
+  `TASKS.md`.
 
 ### 2026-11-28 — `Fit 1p` stays applied instead of snapping back to 100%
 - Task: top Queue item (P0), moved to In Progress first. The queue entry also
@@ -2492,26 +2518,6 @@ npx playwright test    # e2e; needs a dev server on :3000
 - Note: Playwright remains sandbox-blocked, so the real desktop hover box and
   chevron alignment are browser-unverified.
 - Files: `src/components/shared/ExportJsonButton.tsx` (+ test), `README.md`,
-  `CONTEXT.md`, `TASKS.md`.
-
-### 2026-11-28 — Spilled sidebar entries repeat their section heading
-- Task: top Queue item (P2), moved to In Progress first.
-- Change: `SectionRenderer.groupBlocks` now flags a group
-  `continuationHeading` when its first block has no heading and the preceding
-  group on the page is a different section. The renderer prints
-  `${title} (cont.)` for it, so a fifth Certification that spills from Studio
-  Sidebar Page 1 onto Page 2 after Awards no longer appears to be an award. A
-  continuation that starts the page still prints no heading. Decision #125;
-  README Studio Sidebar tour updated.
-- Tests: new `SectionRenderer` case (Awards + `certifications:entry` block) and
-  a `StudioSidebarTemplate` packing case with five certifications where Page 1's
-  side column keeps four and the fifth lands after Awards on Page 2.
-  `npm run typecheck` clean; `npm test` 1257 pass across 109 files;
-  `npm run lint` clean.
-- Note: Playwright remains sandbox-blocked, so the real Studio Sidebar spill
-  geometry is browser-unverified.
-- Files: `src/templates/shared/SectionRenderer.tsx` (+ test),
-  `src/templates/studio/StudioSidebarTemplate.test.tsx`, `README.md`,
   `CONTEXT.md`, `TASKS.md`.
 
 <!-- Older entries are trimmed to keep the 10 most recent. The formatting-toolbar

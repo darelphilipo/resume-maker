@@ -838,6 +838,10 @@ describe("EditorWorkspace", () => {
 
     expect(header).not.toBeNull();
     expect(row).not.toBeNull();
+    // The header owns a stacking context above the Preview toolbar (also z-20),
+    // so the Save PDF tooltip cannot paint behind Review ▾ on desktop.
+    expect(header).toHaveClass("relative", "z-40");
+    expect(header).not.toHaveClass("sticky", "z-20");
     expect(row).toHaveClass("flex-nowrap");
     expect(row).toContainElement(printButton);
     expect(heading.parentElement).not.toHaveClass("basis-24");

@@ -476,7 +476,9 @@ export function EditorWorkspace() {
   return (
     <div className="fixed inset-0 flex h-dvh flex-col overflow-hidden bg-background text-text lg:static lg:h-dvh">
       <InAppBrowserNotice />
-      <header className="editor-chrome shrink-0 sticky top-0 z-20 border-b border-line bg-background/95 backdrop-blur">
+      {/* The header owns the top stacking context: the print tip and export
+          menu must paint above the Preview toolbar, which also uses z-20. */}
+      <header className="editor-chrome relative z-40 shrink-0 border-b border-line bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-nowrap items-center gap-x-1.5 px-2 py-1.5 sm:gap-x-2 sm:px-6">
           <Link
             href="/"
