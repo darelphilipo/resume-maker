@@ -706,15 +706,18 @@ rediscover.
     `scrollTop` on `[data-canvas-scroll]` directly and helper tests stub
     `clientHeight` / `scrollHeight` on the ancestor.
 
-50. **Short drawers must opt out of vaul snap points.** `EntryDrawer` defaults
-    to `snapPoints={[0.6, 0.95]}` because the section/entry forms are tall and
-    scrollable. vaul implements a snap point as
-    `translate3d(0, 0.4 × viewportHeight, 0)` at rest, so a **short** sheet is
-    pushed almost entirely below the fold and looks like it never opened in a
-    real browser. The JD matcher is the only short `EntryDrawer`, so it passes
-    `snapPoints={false}` and opens at its natural height. This class of bug is
-    invisible to jsdom (no layout/transform), which is why the original unit
-    tests passed while the deployed drawer appeared broken. Its vaul `Trigger
+50. **Sheets are bottom-anchored; vaul snap points are opt-in and unsafe for
+    tall forms.** `EntryDrawer` defaults to **no** snap points: `Drawer.Content`
+    is `fixed inset-x-0 bottom-0` with `max-h-[90dvh]` (inline
+    `calc(90dvh - keyboardOffset)`), so the whole scroll body stays reachable.
+    vaul implements a snap point as
+    `translate3d(0, (1 - snap) × viewportHeight, 0)` on a full-height sheet,
+    which parks the sheet's bottom up to ~40% below the viewport; the inner
+    scroll area is still sized for the full sheet, so the last fields of a tall
+    section form can never be scrolled into view. Pass `snapPoints={[...]}` only
+    for a deliberately short sheet. The old default `[0.6, 0.95]` is gone; do
+    not reintroduce it. The compact Match JD sheet still passes
+    `snapPoints={false}` to make the intent explicit. Its vaul `Trigger
     asChild` button also commits `open` explicitly in its `onClick` as a
     defensive fallback for the controlled `Root` (Space/Enter share that click
     path). A compact dialog like this must be guarded by **bounding-box**
@@ -2017,7 +2020,7 @@ rediscover.
        `(?![A-Za-z])` so `10 months` / `5 levels` are just numbers. The leading
        boundary excludes the currency symbols so `₹10L` is one run. While the
        lens is on in Visual mode, `EditorWorkspace` renders one slim
-       `[data-scan-banner]` row ("6s Scan: showing what pops in a quick skim")
+       `[data-scan-banner]` row ("6s Scan: key highlights")
        with a **Turn off** button; it is hidden in ATS mode and is session-only.
        In `bulletMetrics.ts`, `lineTopTolerance(scale)` scales the 2px grouping
        margin with the canvas (`max(0.5, 2 * scale)`) because
@@ -2285,6 +2288,34 @@ npx playwright test    # e2e; serves out/ via e2e/static-server.mjs
 
 <!-- Newest first. One entry per run. Keep the 10 most recent. -->
 
+### 2026-11-28 — Final authoring & preview quirks (period spacing, Tidy units, drawer anchor, ATS bar)
+- Task: top Queue item (P1), moved to In Progress with a plan and target paths.
+- Change:
+  - `addTrailingPeriod` trims whitespace at the insertion point (including a
+    space before `<br>` / the final block close and one tucked inside the last
+    inline tag), so `Tidy → Add periods` prints `[action].` not `[action] .`.
+  - Tidy finding cards label their badges with a unit (`3 bullets`, `2 verbs`)
+    and the no-issue period card reads one sentence ("3 bullets end with a
+    period.") instead of `3 with a period · 0 without`.
+  - `EntryDrawer` no longer defaults to vaul snap points: `Drawer.Content`
+    stays at `bottom: 0` with `max-h-[90dvh]`, so a tall section form's last
+    fields are reachable. Snap points are opt-in only. Decision #50.
+  - The Hybrid Skills-First box uses `4pt 8pt` padding (was `6pt 8pt`) so the
+    starter presets keep their one-page budget; the new `variants-css.test.ts`
+    guards the rule.
+  - The Visual-only page count / Fit pill is hidden in ATS mode, the `6s Scan`
+    banner reads `6s Scan: key highlights`, and a new regression asserts
+    exactly one of Visual/ATS reports `aria-pressed="true"`.
+- Tests: `npm run typecheck` clean; `npm test` 1346 pass across 119 files;
+  README tour updated. Playwright remains sandbox-blocked, so the real 390px
+  drawer height and scan-banner fit are browser-unverified.
+- Files: `src/lib/lint/resumeLint.ts` (+ test),
+  `src/components/editor/ResumeLintPopover.tsx` (+ test),
+  `src/components/editor/EntryDrawer.tsx` (+ test),
+  `src/templates/variants/variants.css` (+ new `variants-css.test.ts`),
+  `src/components/editor/EditorWorkspace.tsx` (+ test), `README.md`,
+  `CONTEXT.md`, `TASKS.md`.
+
 ### 2026-11-28 — Playwright regression contract finished
 - Task: continued the In Progress P0 (restore a green Playwright suite) instead
   of starting a Queue item; the plan and target paths were already on the task.
@@ -2519,33 +2550,6 @@ npx playwright test    # e2e; serves out/ via e2e/static-server.mjs
   `src/components/preview/PrintTriggerButton.tsx`,
   `src/components/shared/ExportJsonButton.tsx`, `README.md`, `CONTEXT.md`,
   `TASKS.md`.
-
-### 2026-11-28 — iOS Safari print: synchronous dialog + exact page count
-- Task: top Queue item (P0), moved to In Progress first.
-- Change: `printResume` now prints synchronously in the caller's task: it runs
-  `beforePrint`, sets the filename title, and calls `window.print()` with no
-  fonts/images/rAF awaits, then only awaits `afterprint` and the coarse-pointer
-  title grace. `PrintTriggerButton` mounts the captured `PrintPortal` with
-  `flushSync` inside `onClick` and starts the job there, so the portal exists at
-  snapshot time and iOS Safari keeps the user gesture (no "blocked from
-  automatically printing"). `print.css` now sizes `.resume-page` at
-  `calc(var(--page-height) - 1mm)` (height/max-height), keeps `overflow: hidden`,
-  moves `break-after: page` to `.resume-page:not(:last-child)` with `auto` on
-  `:last-child`, and gives `html, body` `min-height: 0` + `overflow: visible`.
-  Decision #126.
-- Tests: new `printCss.test.ts` guards the 1mm box, the `:not(:last-child)`
-  break rule, and the html/body reset; `PrintTriggerButton` asserts
-  `window.print()` runs synchronously on click with the portal already mounted;
-  `printResume` asserts a synchronous print call. Removed the obsolete
-  `fontsReady` option from tests. `npm run typecheck` clean; `npm test` 1262 pass
-  across 110 files; `npm run lint` clean.
-- Note: Playwright remains sandbox-blocked, so the real iOS Safari print sheet
-  and physical page count are browser-unverified.
-- Files: `src/lib/print/printDocument.ts` (+ test),
-  `src/components/preview/PrintTriggerButton.tsx` (+ test),
-  `src/styles/print.css`, `src/lib/print/printCss.test.ts` (new),
-  `src/templates/studio/StudioSidebarTemplate.test.tsx`, `README.md`,
-  `CONTEXT.md`, `TASKS.md`.
 
 <!-- Older entries are trimmed to keep the 10 most recent. The formatting-toolbar
      guard (Decision #39), Playwright

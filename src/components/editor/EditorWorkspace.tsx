@@ -748,44 +748,47 @@ export function EditorWorkspace() {
                 className="flex shrink-0 items-center justify-end gap-2"
               >
                 {/*
-                 * One calm row carries the whole Preview status: quiet muted
+                 * One calm row carries the whole Visual status: quiet muted
                  * "1 page" text when the resume fits, or the page count plus a
-                 * tinted "Fit 1p" action once it spills. Trim tips, Fit, and
-                 * Reset fit moved into Review, and the zoom Reset floats inside
-                 * the viewport, so there is no second strip.
+                 * tinted "Fit 1p" action once it spills. The ATS view is plain
+                 * text, so it hides the paper-only page/Fit status entirely.
+                 * Trim tips, Fit, and Reset fit moved into Review, and the zoom
+                 * Reset floats inside the viewport, so there is no second strip.
                  */}
-                {layout.pages.length > 1 || layout.overflowPx > 0 ? (
-                  <PageOverflowBanner
-                    overflowPx={layout.overflowPx}
-                    pageCount={layout.pages.length}
-                    fitScale={layout.fitScale}
-                    onFit={applyFitScale}
-                  />
-                ) : doc.metadata.page.fitScale < 1 ? (
-                  <span
-                    data-preview-page-label=""
-                    className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs text-muted"
-                  >
-                    1 page
-                    <button
-                      type="button"
-                      data-preview-reset-fit=""
-                      aria-label="Reset fit"
-                      title={`Reset fit (${appliedFitPercent}% → 100%)`}
-                      onClick={resetFit}
-                      className={PREVIEW_ACTION_CLASS}
+                {previewMode === "canvas" ? (
+                  layout.pages.length > 1 || layout.overflowPx > 0 ? (
+                    <PageOverflowBanner
+                      overflowPx={layout.overflowPx}
+                      pageCount={layout.pages.length}
+                      fitScale={layout.fitScale}
+                      onFit={applyFitScale}
+                    />
+                  ) : doc.metadata.page.fitScale < 1 ? (
+                    <span
+                      data-preview-page-label=""
+                      className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs text-muted"
                     >
-                      Reset
-                    </button>
-                  </span>
-                ) : (
-                  <span
-                    data-preview-page-label=""
-                    className="shrink-0 text-xs font-medium text-muted"
-                  >
-                    1 page
-                  </span>
-                )}
+                      1 page
+                      <button
+                        type="button"
+                        data-preview-reset-fit=""
+                        aria-label="Reset fit"
+                        title={`Reset fit (${appliedFitPercent}% → 100%)`}
+                        onClick={resetFit}
+                        className={PREVIEW_ACTION_CLASS}
+                      >
+                        Reset
+                      </button>
+                    </span>
+                  ) : (
+                    <span
+                      data-preview-page-label=""
+                      className="shrink-0 text-xs font-medium text-muted"
+                    >
+                      1 page
+                    </span>
+                  )
+                ) : null}
                 <ReviewMenu
                   scan={scanPreview}
                   anonymize={anonymizePreview}
@@ -834,7 +837,7 @@ export function EditorWorkspace() {
                   className="shrink-0"
                 />
                 <span className="min-w-0 flex-1 truncate">
-                  6s Scan: showing what pops in a quick skim
+                  6s Scan: key highlights
                 </span>
                 <button
                   type="button"

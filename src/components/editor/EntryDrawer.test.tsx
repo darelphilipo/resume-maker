@@ -82,7 +82,7 @@ describe("EntryDrawer", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("fully closes a snap-point drawer on one click and reopens it", async () => {
+  it("fully closes and reopens the drawer on one click", async () => {
     const user = userEvent.setup();
 
     function Harness() {
@@ -108,7 +108,7 @@ describe("EntryDrawer", () => {
 
     const dialog = await screen.findByRole("dialog");
 
-    expect(dialog).toHaveAttribute("data-vaul-snap-points", "true");
+    expect(dialog).toHaveAttribute("data-vaul-snap-points", "false");
 
     fireEvent.click(screen.getByRole("button", { name: "Close drawer" }));
 
@@ -123,12 +123,10 @@ describe("EntryDrawer", () => {
 
     const reopened = await screen.findByRole("dialog");
 
-    // Reopening starts from the drawer's default snap point instead of the
-    // stale one left behind by a bare controlled `open={false}`.
-    expect(reopened).toHaveAttribute("data-vaul-snap-points", "true");
-    expect(reopened.style.getPropertyValue("--snap-point-height")).not.toBe(
-      "",
-    );
+    // Reopening starts at the same bottom-anchored sheet, with no stale snap
+    // point left behind by a bare controlled `open={false}`.
+    expect(reopened).toHaveAttribute("data-vaul-snap-points", "false");
+    expect(reopened.style.getPropertyValue("--snap-point-height")).toBe("");
   });
 
   it("keeps a tap on the X out of vaul's drag and snap handler", async () => {
@@ -184,38 +182,38 @@ describe("EntryDrawer", () => {
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
-  it("uses snap points for tall drawers but not for compact dialogs", async () => {
+  it("anchors the default sheet at the viewport bottom without snap points", async () => {
     const { unmount } = render(
       <EntryDrawer open onOpenChange={vi.fn()} title="Experience">
         <p>Drawer body</p>
       </EntryDrawer>,
     );
 
-    expect(await screen.findByRole("dialog")).toHaveAttribute(
-      "data-vaul-snap-points",
-      "true",
-    );
+    const dialog = await screen.findByRole("dialog");
+
+    // A snap point translates the sheet ~40% below the fold, so a tall form's
+    // scroll body ends past the visible area. The default stays at bottom 0.
+    expect(dialog).toHaveAttribute("data-vaul-snap-points", "false");
+    expect(dialog.style.getPropertyValue("--snap-point-height")).toBe("");
+    expect(dialog).toHaveClass("bottom-0", "max-h-[90dvh]");
     unmount();
 
     render(
       <EntryDrawer
         open
         onOpenChange={vi.fn()}
-        title="Job description keywords"
-        snapPoints={false}
+        title="Short sheet"
+        snapPoints={[0.5]}
       >
         <p>Drawer body</p>
       </EntryDrawer>,
     );
 
-    const compactDialog = await screen.findByRole("dialog");
+    const snapped = await screen.findByRole("dialog");
 
-    // vaul parks snap-point sheets ~40% of the viewport below the fold; a short
-    // dialog must sit at its natural height instead of looking unopened.
-    expect(compactDialog).toHaveAttribute("data-vaul-snap-points", "false");
-    expect(compactDialog.style.getPropertyValue("--snap-point-height")).toBe(
-      "",
-    );
+    // Snap points remain an explicit opt-in for a deliberately short sheet.
+    expect(snapped).toHaveAttribute("data-vaul-snap-points", "true");
+    expect(snapped.style.getPropertyValue("--snap-point-height")).not.toBe("");
   });
 
   it("reports close requests through onOpenChange", async () => {
@@ -250,7 +248,7 @@ describe("EntryDrawer", () => {
 
     await waitFor(() => {
       expect(dialog.style.maxHeight).toBe(
-        `calc(95dvh - ${keyboardHeight}px)`,
+        `calc(90dvh - ${keyboardHeight}px)`,
       );
       expect(dialog.style.bottom).toBe(`${keyboardHeight}px`);
     });
@@ -273,6 +271,6 @@ describe("EntryDrawer", () => {
       "overflow-y-auto",
     );
     expect(body).toHaveClass("min-w-0", "overflow-x-hidden");
-    expect(dialog).toHaveClass("max-h-[95dvh]");
+    expect(dialog).toHaveClass("max-h-[90dvh]");
   });
 });

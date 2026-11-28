@@ -226,6 +226,19 @@ describe("standardizeBulletPeriods", () => {
     );
   });
 
+  it("trims trailing whitespace so the added period sits flush", () => {
+    const doc = createEmptyResume();
+
+    doc.summary.content =
+      "<ul><li><p>Built APIs </p></li><li><p>Led the team <br></p></li><li><p>Shipped <strong>APIs </strong></p></li></ul>";
+
+    const next = standardizeBulletPeriods(doc, "add");
+
+    expect(next.summary.content).toBe(
+      "<ul><li><p>Built APIs.</p></li><li><p>Led the team.<br></p></li><li><p>Shipped <strong>APIs</strong>.</p></li></ul>",
+    );
+  });
+
   it("removes one final period while preserving nested closing tags", () => {
     const doc = createEmptyResume();
 

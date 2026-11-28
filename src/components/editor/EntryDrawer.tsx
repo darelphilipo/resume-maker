@@ -6,9 +6,12 @@ import type { ReactNode } from "react";
 
 import { useVisualViewportOffset } from "./useVisualViewportOffset";
 
-/** Snap points suit the tall section/entry forms; compact dialogs opt out. */
-const DEFAULT_SNAP_POINTS = [0.6, 0.95];
-
+/**
+ * Sheets are anchored at the viewport bottom with a natural height capped at
+ * 90dvh. vaul's snap points translate a full-height sheet ~40% below the fold,
+ * which leaves the bottom of a tall section form unreachable; they stay opt-in
+ * through the `snapPoints` prop for genuinely short sheets.
+ */
 export type EntryDrawerProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -22,11 +25,11 @@ export type EntryDrawerProps = {
    */
   trigger?: ReactNode;
   /**
-   * vaul snap points for tall, scrollable drawers (default `[0.6, 0.95]`).
-   * Pass `false` for a short dialog: with snap points, vaul parks the sheet at
-   * 60% of the viewport by translating it down ~40%, so a short sheet ends up
-   * almost entirely below the fold and looks like it never opened in a real
-   * browser. jsdom has no layout/transform, which is why unit tests missed it.
+   * Opt-in vaul snap points. Leave unset for the default bottom-anchored sheet:
+   * a snap point parks the sheet at 60% of the viewport by translating it down
+   * ~40%, so a tall form's scroll body extends past the visible area and its
+   * last fields cannot be reached. Pass an array only for a deliberately short
+   * sheet, or `false` to make the intent explicit.
    */
   snapPoints?: number[] | false;
 };
@@ -41,10 +44,7 @@ export function EntryDrawer({
   snapPoints,
 }: EntryDrawerProps) {
   const viewportOffset = useVisualViewportOffset();
-  const resolvedSnapPoints =
-    snapPoints === undefined
-      ? DEFAULT_SNAP_POINTS
-      : snapPoints || undefined;
+  const resolvedSnapPoints = snapPoints || undefined;
 
   return (
     <Drawer.Root
@@ -58,9 +58,9 @@ export function EntryDrawer({
         <Drawer.Content
           style={{
             bottom: viewportOffset,
-            maxHeight: `calc(95dvh - ${viewportOffset}px)`,
+            maxHeight: `calc(90dvh - ${viewportOffset}px)`,
           }}
-          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[95dvh] flex-col rounded-t-2xl border-t border-line bg-surface text-text shadow-xl outline-none"
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-2xl border-t border-line bg-surface text-text shadow-xl outline-none"
         >
           <div
             aria-hidden

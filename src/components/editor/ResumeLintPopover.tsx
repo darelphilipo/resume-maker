@@ -11,6 +11,7 @@ import {
   type BulletPeriodStyle,
   type ResumeLintEntryTarget,
   type ResumeLintFinding,
+  type ResumeLintReport,
 } from "@/lib/lint/resumeLint";
 import type { ResumeDocument } from "@/lib/schema/resume.schema";
 import { useResumeStore } from "@/lib/store/useResumeStore";
@@ -21,6 +22,37 @@ const PERIOD_ACTION_CLASS =
   "inline-flex min-h-9 items-center justify-center rounded-md border border-line bg-surface px-2 py-1 text-xs font-semibold text-primary transition-colors hover:border-black/30 hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-muted disabled:text-muted disabled:opacity-100 pointer-coarse:min-h-11";
 
 const CARD_CLASS = "rounded-lg border border-line bg-surface px-3 py-2";
+
+/** Card badges name their unit so they cannot be read as the trigger's issue count. */
+function bulletCountLabel(count: number): string {
+  return `${count} ${count === 1 ? "bullet" : "bullets"}`;
+}
+
+/**
+ * The periods card only renders when endings are already consistent, so one
+ * sentence is enough. It never shows the old `3 with a period · 0 without`
+ * line beside "No bullet issues found".
+ */
+function periodSummary(report: ResumeLintReport): string {
+  const { withPeriod, withoutPeriod, otherTerminal } = report.periods;
+
+  if (report.bulletCount === 0) {
+    return "Add a bullet to a section first.";
+  }
+
+  const otherNote =
+    otherTerminal > 0 ? " Other endings stay as they are." : "";
+
+  if (withPeriod > 0) {
+    return `${withPeriod} ${withPeriod === 1 ? "bullet ends" : "bullets end"} with a period.${otherNote}`;
+  }
+
+  if (withoutPeriod > 0) {
+    return `${withoutPeriod} ${withoutPeriod === 1 ? "bullet has" : "bullets have"} no ending period.${otherNote}`;
+  }
+
+  return `${otherTerminal} ${otherTerminal === 1 ? "bullet ends" : "bullets end"} with other punctuation.`;
+}
 
 /**
  * The quiet `Tidy` check in the Content header.
@@ -103,8 +135,11 @@ export function ResumeLintPopover({
       <li key={finding.id} data-lint-card={finding.id} className={CARD_CLASS}>
         <div className="flex items-start justify-between gap-2">
           <p className="text-xs font-semibold text-text">{finding.title}</p>
-          <span className="shrink-0 rounded-full bg-black/5 px-1.5 text-xs font-semibold text-muted">
-            {finding.count}
+          <span
+            data-lint-badge=""
+            className="shrink-0 rounded-full bg-black/5 px-1.5 text-xs font-semibold text-muted"
+          >
+            {bulletCountLabel(finding.count)}
           </span>
         </div>
         <p className="mt-0.5 text-xs leading-snug text-muted">
@@ -216,8 +251,12 @@ export function ResumeLintPopover({
                 <p className="text-xs font-semibold text-text">
                   Repeated opening verbs
                 </p>
-                <span className="shrink-0 rounded-full bg-black/5 px-1.5 text-xs font-semibold text-muted">
-                  {verbFindings.length}
+                <span
+                  data-lint-badge=""
+                  className="shrink-0 rounded-full bg-black/5 px-1.5 text-xs font-semibold text-muted"
+                >
+                  {verbFindings.length}{" "}
+                  {verbFindings.length === 1 ? "verb" : "verbs"}
                 </span>
               </div>
               <p className="mt-0.5 text-xs leading-snug text-muted">
@@ -255,9 +294,7 @@ export function ResumeLintPopover({
             <li data-lint-card="bullet-periods" className={CARD_CLASS}>
               <p className="text-xs font-semibold text-text">Bullet periods</p>
               <p className="mt-0.5 text-xs leading-snug text-muted">
-                {report.bulletCount === 0
-                  ? "Add a bullet to a section first."
-                  : `${report.periods.withPeriod} with a period · ${report.periods.withoutPeriod} without. Other endings stay as they are.`}
+                {periodSummary(report)}
               </p>
               {report.bulletCount > 0 ? periodActions() : null}
             </li>

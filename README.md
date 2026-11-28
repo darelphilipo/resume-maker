@@ -314,10 +314,11 @@ in control of every line, and your data stays on your device.
   template, or paper size. On a phone, the Preview controls collapse into one
   tight, sideways-scrollable row and the panel's extra padding is trimmed, so the
   resume itself fills as much of the screen as possible. The top bar keeps just
-  the **Visual / ATS** switch, a quiet page count, and one **Review** pill; the
-  selected Visual or ATS view fills navy like the Design choices, so the current
-  mode is never ambiguous. The switch stays anchored on the left, so it never
-  slides sideways when the page count changes or Review gains an active badge.
+  the **Visual / ATS** switch, a quiet page count in Visual, and one **Review**
+  pill; the selected Visual or ATS view fills navy like the Design choices, so
+  the current mode is never ambiguous. The switch stays anchored on the left, so
+  it never slides sideways when the page count changes or Review gains an active
+  badge.
   Trim hints, fitting, and the occasional review lenses
   live inside Review instead of crowding the live resume. Page 1 keeps
   breathing room above and below, so its top edge and shadow never clip. On tall
@@ -369,7 +370,9 @@ in control of every line, and your data stays on your device.
   pill so you can undo the shrink without opening **Review**. When the resume
   spills, the bar shows the page count as plain text plus a tinted **Fit 1p**
   pill; if one page would need unreadable type, only the count remains and
-  **Review** explains how to shorten the resume instead.
+  **Review** explains how to shorten the resume instead. The ATS view is plain
+  text, so it hides the page count and Fit pill and keeps just the switch and
+  **Review**.
   There is no second toolbar row, so the live resume keeps the reclaimed space.
 - **Trim tips** find the bullets that quietly cost you a line. When a bullet
   wraps and leaves only a word or two on its last line, or grows into a long
@@ -393,12 +396,14 @@ in control of every line, and your data stays on your device.
   compact pill with a count badge beside **Match JD**, and all three labels stay
   on one row even on a narrow phone. Tapping it opens a centred **Tidy bullets**
   modal that always stays inside the screen and closes with its own X, a tap on
-  the dimmed background, or Escape. Each check gets its own card: **Remove
-  periods** and **Add periods** sit inside the mixed-periods card, repeated
-  verbs appear as short `Collected ×2` chips with a tap that jumps straight to
-  the entry, and the other cards show only a couple of opening words. Period
-  fixes leave ellipses and bold or italic formatting intact and undo in one
-  step. The check runs locally with plain rules — no AI and no network.
+  the dimmed background, or Escape. Each check gets its own card with a plain
+  count such as **3 bullets** or **2 verbs**, so the card numbers cannot be
+  confused with the pill's overall issue count: **Remove periods** and **Add
+  periods** sit inside the mixed-periods card, repeated verbs appear as short
+  `Collected ×2` chips with a tap that jumps straight to the entry, and the
+  other cards show only a couple of opening words. Period fixes leave ellipses
+  and bold or italic formatting intact and undo in one step. The check runs
+  locally with plain rules — no AI and no network.
 - **ATS plain-text view** that shows the exact linear text a parser reads from
   the current template, so you can check section order and wording before you
   apply. **Copy all plain text** grabs the whole resume for Workday, Greenhouse,

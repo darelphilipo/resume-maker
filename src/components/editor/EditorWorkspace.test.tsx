@@ -246,9 +246,7 @@ describe("EditorWorkspace", () => {
 
     const banner = document.querySelector("[data-scan-banner]");
 
-    expect(banner).toHaveTextContent(
-      "6s Scan: showing what pops in a quick skim",
-    );
+    expect(banner).toHaveTextContent("6s Scan: key highlights");
 
     // One tap leaves the lens without reopening Review.
     fireEvent.click(
@@ -901,6 +899,44 @@ describe("EditorWorkspace", () => {
     expect(ats).toHaveClass("bg-primary", "text-white");
     expect(visual).not.toHaveClass("bg-primary");
     expect(canvas).toHaveAttribute("data-mode", "ats");
+  });
+
+  it("hides the paper-only page status in ATS mode and keeps one mode pressed", async () => {
+    const user = userEvent.setup();
+
+    await renderReadyWorkspace();
+
+    const visual = screen.getByRole("button", { name: "Visual" });
+    const ats = screen.getByRole("button", { name: "ATS text" });
+    const pressed = (): HTMLElement[] =>
+      [visual, ats].filter(
+        (button) => button.getAttribute("aria-pressed") === "true",
+      );
+
+    // `aria-pressed` is a single boolean per button, so exactly one mode may
+    // report true at a time.
+    expect(pressed()).toEqual([visual]);
+    expect(
+      document.querySelector("[data-preview-page-label]"),
+    ).toHaveTextContent("1 page");
+
+    await user.click(ats);
+
+    expect(pressed()).toEqual([ats]);
+    // The ATS view is plain text: no page count and no Fit pill.
+    expect(
+      document.querySelector("[data-preview-page-label]"),
+    ).not.toBeInTheDocument();
+    expect(
+      document.querySelector("[data-preview-actions]"),
+    ).not.toBeNull();
+
+    await user.click(visual);
+
+    expect(pressed()).toEqual([visual]);
+    expect(
+      document.querySelector("[data-preview-page-label]"),
+    ).toHaveTextContent("1 page");
   });
 
   it("keeps the preview mode toggle in a fixed header above the canvas", async () => {

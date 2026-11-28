@@ -22,18 +22,32 @@ _empty
 
 ## Queue (Ready for Next Run)
 
-- [ ] P1: Fix final 7 authoring & preview quirks from UX capture (`src/lib/lint/resumeLint.ts`, `src/components/editor/ResumeLintPopover.tsx`, `src/components/editor/EntryDrawer.tsx`, `src/templates/variants/variants.css`, `src/components/preview/LiveCanvasViewport.tsx`).
-  1. **No stray space before added periods (`resumeLint.ts`):** Trim trailing whitespace right before inserting `.` in `addTrailingPeriod` so `[action] ` becomes `[action].` instead of `[action] .`.
-  2. **Consistent `Tidy` counts (`ResumeLintPopover.tsx`):** Align the `Tidy` button badge and modal card badge (e.g., label the card count `"3 bullets"` instead of a bare `"3"` next to `"1 issue"`), and hide or simplify the `"3 with a period · 0 without"` line when `"No bullet issues found"` is shown.
-  3. **Fix mobile `EntryDrawer` bottom cutoff (`EntryDrawer.tsx`):** Ensure `Drawer.Content` anchors cleanly to `bottom: 0` with `max-h-[90dvh]` (no ~310px overflow past the viewport bottom).
-  4. **Tighten `Hybrid Skills-First` box padding (`variants.css`):** Slightly reduce the vertical padding/margin on the boxed Skills panel in `Hybrid Skills-First` so default presets stay cleanly on `1 page` matching the other 5 templates.
-  5. **Clean `ATS` bar, `6s Scan` copy & `aria-pressed` (`LiveCanvasViewport.tsx`):**
-     - Hide page count (`1 page` / `2 pages`) and `Fit 1p` when `mode === "ats"`.
-     - Shorten the `6s Scan` active bar text to `"6s Scan: key highlights"` so it never truncates beside `Turn off` at `390px`.
-     - Verify `Visual` (`aria-pressed={mode === "canvas"}`) and `ATS` (`aria-pressed={mode === "ats"}`) never both report `aria-pressed="true"` at the same time.
+_empty
 
 ## Done
 <!-- Move completed items here with YYYY-MM-DD, 1-line summary, and files touched -->
+
+- [x] 2026-11-28 — Fixed the final authoring & preview quirks from the UX
+  capture (5 sub-items). `addTrailingPeriod` trims whitespace at the insertion
+  point (including before `<br>` / the final block close and one tucked inside
+  the last inline tag), so `Tidy → Add periods` prints `[action].` not
+  `[action] .`. Tidy finding-card badges name their unit (`3 bullets`,
+  `2 verbs`) instead of a bare count that read like the trigger's issue total,
+  and the no-issue period card shows one sentence (`2 bullets end with a
+  period.`) rather than `3 with a period · 0 without`. `EntryDrawer` no longer
+  defaults to vaul snap points, so `Drawer.Content` stays at `bottom: 0` with
+  `max-h-[90dvh]` and a tall form's last fields are reachable (snap points are
+  opt-in only; Decision #50 updated). The Hybrid Skills-First boxed Skills panel
+  uses `4pt 8pt` padding (was `6pt 8pt`) so starter presets keep their one-page
+  budget. The Visual-only page count / `Fit 1p` pill is hidden in ATS mode, the
+  scan banner reads `6s Scan: key highlights`, and a regression asserts exactly
+  one of Visual/ATS reports `aria-pressed="true"`. Files:
+  `src/lib/lint/resumeLint.ts` (+ test),
+  `src/components/editor/ResumeLintPopover.tsx` (+ test),
+  `src/components/editor/EntryDrawer.tsx` (+ test),
+  `src/templates/variants/variants.css` (+ new `variants-css.test.ts`),
+  `src/components/editor/EditorWorkspace.tsx` (+ test), `README.md`,
+  `CONTEXT.md`, `TASKS.md`.
 
 - [x] 2026-11-28 — Finished the Playwright regression-contract repair. The
   already-implemented tree was audited end to end: `getByLabel("Name", { exact:

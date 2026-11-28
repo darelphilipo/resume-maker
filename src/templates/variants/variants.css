@@ -76,7 +76,9 @@
 /* Hybrid Skills-First ----------------------------------------------------- */
 .onyx--skills-first .resume-section[data-section-id="skills"] {
   gap: calc(var(--item-gap, 6pt) * 0.75);
-  padding: 6pt 8pt;
+  /* A slimmer box keeps the default presets on one page like the other
+     single-column templates; the horizontal padding keeps the panel airy. */
+  padding: 4pt 8pt;
   border: 1px solid
     color-mix(in srgb, var(--brand-primary, #1f2937) 25%, transparent);
   border-radius: 4pt;

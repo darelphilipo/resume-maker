@@ -46,6 +46,12 @@ describe("ResumeLintPopover", () => {
       screen.getByRole("dialog", { name: "Tidy bullets" }),
     ).toHaveTextContent("No bullet issues found.");
     expect(
+      screen.getByRole("dialog", { name: "Tidy bullets" }),
+    ).toHaveTextContent("2 bullets end with a period.");
+    expect(
+      screen.getByRole("dialog", { name: "Tidy bullets" }),
+    ).not.toHaveTextContent("0 without");
+    expect(
       screen.getByRole("heading", { name: "Tidy bullets" }),
     ).toHaveClass("font-serif");
   });
@@ -77,6 +83,11 @@ describe("ResumeLintPopover", () => {
       expect(card).toHaveClass("rounded-lg", "border", "border-line");
       expect(card).toHaveTextContent(
         id === "first-person" ? "First-person pronouns" : "Filler adverbs",
+      );
+      // The card badge names its unit instead of repeating the trigger's
+      // bare issue count with a different meaning.
+      expect(card?.querySelector("[data-lint-badge]")).toHaveTextContent(
+        "1 bullet",
       );
     }
     expect(panel).toHaveTextContent("I built the API.");
@@ -169,6 +180,7 @@ describe("ResumeLintPopover", () => {
       .querySelector('[data-lint-card="repeated-verbs"]') as HTMLElement;
 
     expect(card).toHaveTextContent("Repeated opening verbs");
+    expect(card.querySelector("[data-lint-badge]")).toHaveTextContent("2 verbs");
     expect(card).toHaveTextContent("Collected ×2");
     expect(card).toHaveTextContent("Maintained ×2");
     // No walls of quoted bullets in this card.

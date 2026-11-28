@@ -559,15 +559,28 @@ function addTrailingPeriod(innerHtml: string): string {
   }
 
   const trimmed = innerHtml.replace(/\s+$/, "");
-  const trailingBreak = /<\s*br\s*\/?>\s*$/i.exec(trimmed);
+  // A hard break may sit directly before the final block close, so match both
+  // shapes and insert before whichever starts first.
+  const trailingBreak = /<\s*br\s*\/?>\s*(?:<\/(?:p|div)>\s*)?$/i.exec(trimmed);
   const finalBlockClose = /<\/(?:p|div)>\s*$/i.exec(trimmed);
-  const insertAt =
-    trailingBreak?.index !== undefined
-      ? trailingBreak.index
-      : finalBlockClose?.index;
+  const insertAt = [trailingBreak?.index, finalBlockClose?.index]
+    .filter((index): index is number => index !== undefined)
+    .reduce<number | undefined>(
+      (earliest, index) =>
+        earliest === undefined || index < earliest ? index : earliest,
+      undefined,
+    );
 
   if (insertAt !== undefined) {
-    return `${trimmed.slice(0, insertAt)}.${trimmed.slice(insertAt)}`;
+    // Trim the whitespace the user left at the end of the line, including a
+    // space tucked inside the last inline tag, so the period lands flush
+    // against the final character (`[action] ` → `[action].`).
+    const head = trimmed
+      .slice(0, insertAt)
+      .replace(/\s+$/, "")
+      .replace(/(\s+)((?:<\/[^>]+>)*)$/, "$2");
+
+    return `${head}.${trimmed.slice(insertAt)}`;
   }
 
   return `${trimmed}.`;
