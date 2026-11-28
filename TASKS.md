@@ -21,7 +21,17 @@ _empty
 _empty
 
 ## Queue (Ready for Next Run)
-
+- [ ] P0: Fix confirmed Playwright production-build regressions and update stale test contracts (`src/components/editor/RichTextField.tsx`, `src/components/launcher/Launcher.tsx`, `src/app/globals.css`, `src/components/editor/EditorWorkspace.tsx`, `playwright.config.ts`, `e2e/zoom.spec.ts`, `e2e/layout-consistency.spec.ts`, `e2e/mobile.spec.ts`).
+  1. **Fix `RichTextField` toolbar overflow (`RichTextField.tsx` lines 74 & 296):** Change desktop fine-pointer `ToolbarButton` from `w-8` (`32px`) + `gap-0.5` (`2px`) (`270px` total) to `h-7 w-7` (`28px`) + `gap-px` (`1px`) (`231px` total, keeping `pointer-coarse:h-11 pointer-coarse:w-11` on touch) so all 8 toolbar buttons fit cleanly inside `233px` (`scrollWidth <= clientWidth`, fixing `layout:217`).
+  2. **Fix both WCAG AA contrast regressions (`Launcher.tsx`, `globals.css`):**
+     - Replace hardcoded `text-[#6a7683]` on lines `1250`, `1255`, and `1446` (`ai-json-hint`) in `Launcher.tsx` with `text-muted`.
+     - Darken `--brand-muted` in `src/app/globals.css` (line 14) slightly from `#5b6a7a` to `#505e6d` so `text-muted` passes WCAG AA (`>= 4.5:1`) on both `#ffffff` (`bg-surface`) and warm cream (`bg-surface-muted` on the collapsed `Basics` row at `EditorWorkspace.tsx:627`).
+  3. **Verify mobile shell & Design 4px offset (`EditorWorkspace.tsx`, `e2e/mobile.spec.ts`, `e2e/layout-consistency.spec.ts`):**
+     - Line 477 of `EditorWorkspace.tsx` already sets `fixed inset-0 flex h-dvh flex-col overflow-hidden` on `< lg`. Inspect why `layout:349`, `layout:725`, `mobile:194`, `mobile:225`, and `layout:797` failed against the production `out/` build (check whether the test queried the wrong ancestor wrapper or if `my-auto` / `overflow` on `<main>` prevented `main.scrollTop` from advancing) and fix whichever side is at fault.
+  4. **Run Playwright on static production export & update intentional test contracts:**
+     - Point `playwright.config.ts` `webServer` to serve the static `out/` build instead of `next dev` (eliminating `<nextjs-portal>` click-interception).
+     - Update `e2e/zoom.spec.ts` (`zoom:39`) to send `ctrlKey: true` for wheel zoom (matching intentional plain-wheel scrolling).
+     - Update `layout:102` (fast static navigation clears `aria-busy` immediately) and bump the bundle-size budget to `1.75 MiB` after verifying `pdfjs-dist` remains lazy-loaded.
 ## Done
 <!-- Move completed items here with YYYY-MM-DD, 1-line summary, and files touched -->
 
