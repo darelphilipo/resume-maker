@@ -26,6 +26,7 @@ import { ExportJsonButton } from "@/components/shared/ExportJsonButton";
 import { trackEvent } from "@/lib/analytics/trackEvent";
 import type { BulletIssue, BulletLintReport } from "@/lib/lint/bulletMetrics";
 import type { ResumeLintEntryTarget } from "@/lib/lint/resumeLint";
+import { fitContentKey } from "@/lib/pagination/fitContentKey";
 import { usePageLayout } from "@/lib/pagination/usePageLayout";
 import { anonymizeResumeDoc } from "@/lib/privacy/anonymizeDoc";
 import { isPrintTitleActive, resumeDocumentTitle } from "@/lib/print/printDocument";
@@ -185,15 +186,34 @@ export function EditorWorkspace() {
    * A fit is only useful while the content needs it. Once the user deletes
    * enough to fit at 100%, drop the scale automatically instead of leaving a
    * needlessly shrunken page (and a stale Reset pill) behind.
+   *
+   * The key deliberately ignores `fitScale` and applying a fit clears the
+   * pending marker, so a re-measure after `Fit 1p` cannot undo the click. Only
+   * an actual content, template, or density edit may release the scale.
    */
+  const fitContentKeyValue = useMemo(() => fitContentKey(doc), [doc]);
+  const lastFitContentKeyRef = useRef(fitContentKeyValue);
+  const fitContentChangedRef = useRef(false);
+
   useEffect(() => {
-    if (layout.autoResetFit) {
-      patchDoc({ metadata: { page: { fitScale: 1 } } });
+    if (lastFitContentKeyRef.current !== fitContentKeyValue) {
+      lastFitContentKeyRef.current = fitContentKeyValue;
+      fitContentChangedRef.current = true;
     }
-  }, [layout.autoResetFit, patchDoc]);
+
+    if (!fitContentChangedRef.current || !layout.autoResetFit) {
+      return;
+    }
+
+    fitContentChangedRef.current = false;
+    patchDoc({ metadata: { page: { fitScale: 1 } } });
+  }, [fitContentKeyValue, layout.autoResetFit, patchDoc]);
 
   /** One owner for Fit/Reset fit, whether it starts in the pill or Review. */
   function applyFitScale(scale: number): void {
+    // A fit is a user choice, not a content edit. Clearing the marker keeps the
+    // very next re-measure from treating the click as a reset candidate.
+    fitContentChangedRef.current = false;
     trackEvent("tool_fit_1p", scale < 1 ? "fit" : "reset");
     patchDoc({ metadata: { page: { fitScale: scale } } });
   }

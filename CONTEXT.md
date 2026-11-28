@@ -2174,6 +2174,23 @@ rediscover.
         standard `summary?: string` key. Keep all three builders on that shared
         helper — do not hand-roll line stripping in one of them.
 
+    134. **An auto-released fit must follow an edit, never a re-measure.**
+         `shouldResetFitScale` now estimates the unscaled stack as
+         `totalHeightPx / currentFitScale²` and only releases the fit when that
+         conservative bound clears 92% of the content box. Wrapped prose shrinks
+         roughly quadratically with the scale, so the old linear
+         `totalHeightPx / currentFitScale` claimed a slightly overflowing fit
+         already fit at 100% and snapped `Fit 1p` straight back. On the editor
+         side, `fitContentKey(doc)` (`src/lib/pagination/fitContentKey.ts`) is a
+         stable, sorted serialization of the document with
+         `metadata.page.fitScale` removed. `EditorWorkspace` remembers the last
+         key and only sets a pending-edit ref when it changes; `applyFitScale`
+         clears that ref before patching, so a fit-only patch plus the following
+         re-measure can never auto-reset the scale the user just chose. A real
+         content, template, or density edit still releases the fit once the page
+         comfortably fits. Do not go back to comparing doc references (every
+         patch is a new object) or to the linear estimate.
+
 ## Verification and tooling
 
 ```powershell
@@ -2238,6 +2255,33 @@ npx playwright test    # e2e; needs a dev server on :3000
 ## Session Log
 
 <!-- Newest first. One entry per run. Keep the 10 most recent. -->
+
+### 2026-11-28 — `Fit 1p` stays applied instead of snapping back to 100%
+- Task: top Queue item (P0), moved to In Progress first. The queue entry also
+  carried a separately numbered **Save PDF** tooltip fix; it was split back out
+  into its own Queue item so this run stayed on one task.
+- Change: `shouldResetFitScale` uses the conservative quadratic bound
+  (`totalHeightPx / currentFitScale² <= contentHeightPx * 0.92`) instead of the
+  linear division that under-estimated wrapped prose, so a 0.95 fit no longer
+  claims a 1000px page can hold a 1045px stack. `EditorWorkspace` now compares a
+  new pure `fitContentKey(doc)` that strips `metadata.page.fitScale`; only a
+  changed key sets a pending-edit ref, and `applyFitScale` clears it before
+  patching, so the re-measure after a `Fit 1p` click cannot undo it. A real
+  content/template/density edit still releases the fit once it comfortably fits.
+  Decision #134; README tour updated.
+- Tests: new `fitScale` regression (930px at 0.95 vs 1000px, plus the headroom
+  boundary), new `fitContentKey` suite, and a new
+  `EditorWorkspace.fitReset.test.tsx` covering fit-then-re-measure,
+  fit-after-an-earlier-edit, edit-after-fit, and a saved fit. `npm run
+  typecheck` clean; `npm test` 1341 pass across 118 files (baseline 1332/116);
+  `npm run lint` clean.
+- Note: Playwright remains sandbox-blocked, so the real click → re-measure feel
+  is browser-unverified.
+- Files: `src/lib/pagination/fitScale.ts` (+ test),
+  `src/lib/pagination/fitContentKey.ts` (new, + test),
+  `src/components/editor/EditorWorkspace.tsx`
+  (+ `EditorWorkspace.fitReset.test.tsx`), `README.md`, `CONTEXT.md`,
+  `TASKS.md`.
 
 ### 2026-11-28 — Education prose stays prose in JSON Resume export
 - Task: Queue and Inbox were both empty, so this clear round-trip bug was
@@ -2469,34 +2513,6 @@ npx playwright test    # e2e; needs a dev server on :3000
 - Files: `src/templates/shared/SectionRenderer.tsx` (+ test),
   `src/templates/studio/StudioSidebarTemplate.test.tsx`, `README.md`,
   `CONTEXT.md`, `TASKS.md`.
-
-### 2026-11-28 — Exact 100% zoom reset, unclipped zoom pill, circular swatch focus
-- Task: top Queue item (P1), moved to In Progress first. Both sub-items were
-  open.
-- Change: `LiveCanvasViewport.zoomBy` and `resetZoom` now apply a
-  **zero-duration** `setTransform(fitOffsetX, 0, targetScale, 0)` from the live
-  `fitScale` (target = `fitScale * nextPct / 100`; Reset uses `fitScale`
-  itself). This removes the animated, centre-anchored step that could settle on
-  an in-between ~107% with Reset still visible, and makes chained `+` clicks
-  step exactly 100 → 125 → 150. `CanvasZoomControls` moved to
-  `bottom-4 right-4` with an explicit `overflow-visible` wrapper so the
-  preview's rounded `overflow-clip` corner cannot shave the pill's bottom
-  border. `DesignPanel` accent swatch labels are fixed `h-10 w-10` squares
-  (`justify-self-center`, 44px on coarse pointers), so the `focus-within` ring
-  stays a crisp circle instead of stretching into an oval. Decisions
-  #112/#123; README tour updated.
-- Tests: new viewport regression wheels to ~107%, clicks Reset, and asserts the
-  rendered canvas scale is the fit scale (6 decimals; the library renders 8) and
-  the readout is `100%` with Reset gone. Updated pill geometry (`bottom-4`,
-  `right-4`, `overflow-visible`) and swatch square/focus-ring assertions.
-  `npm run typecheck` clean; `npm test` 1255 pass across 109 files;
-  `npm run lint` clean.
-- Note: Playwright remains sandbox-blocked, so the real pill corner clearance
-  and focus ring are browser-unverified.
-- Files: `src/components/preview/LiveCanvasViewport.tsx` (+ test),
-  `src/components/preview/CanvasZoomControls.tsx` (+ test),
-  `src/components/editor/DesignPanel.tsx` (+ test), `README.md`, `CONTEXT.md`,
-  `TASKS.md`.
 
 <!-- Older entries are trimmed to keep the 10 most recent. The formatting-toolbar
      guard (Decision #39), Playwright

@@ -21,17 +21,33 @@ _empty
 _empty
 
 ## Queue (Ready for Next Run)
-- [ ] P0: Fix `Fit 1p` immediately snapping back to `fitScale = 1` on slightly overflowing resumes (`src/lib/pagination/fitScale.ts`, `src/components/editor/EditorWorkspace.tsx`).
-  1. **Fix `shouldResetFitScale` underestimation (`fitScale.ts`):** Dividing `totalHeightPx / currentFitScale` linearly underestimates unscaled height because wrapped text shrinks roughly quadratically ($s^2$). Change the reset estimate to the conservative quadratic bound with headroom (`totalHeightPx / (currentFitScale * currentFitScale) <= contentHeightPx * 0.92`) so `autoResetFit` only triggers when the user has genuinely deleted enough content to comfortably fit at `100%`.
-  2. **Never auto-reset on a `fitScale`-only change (`EditorWorkspace.tsx`):** Guard the `autoResetFit` `useEffect` so it does not undo a `Fit 1p` click immediately after `applyFitScale` runs (only resetting after actual content/template/density edits).
-  3. **Unit test:** Add a regression test in `fitScale.test.ts` where `currentFitScale = 0.95` causes wrapped prose to drop from `1045px` to `930px` against `contentHeightPx = 1000px`, asserting `shouldResetFitScale` returns `false` instead of snapping back to `1`.
-  4. Fix `Save PDF` hover tooltip rendering behind the Preview `Review ▾` button (`src/components/editor/EditorWorkspace.tsx`, `src/components/preview/PrintTriggerButton.tsx`).
+- [ ] P0: Fix `Save PDF` hover tooltip rendering behind the Preview `Review ▾` button (`src/components/editor/EditorWorkspace.tsx`, `src/components/preview/PrintTriggerButton.tsx`).
   1. Raise the top editor `<header>` stacking context in `EditorWorkspace.tsx` to `relative z-40` (and keep the `Save PDF` tooltip at `z-50`) so the print tooltip and `Export ▾` menu always layer cleanly above the Preview toolbar (`Review ▾`, `Fit 1p`).
 
 
 
 ## Done
 <!-- Move completed items here with YYYY-MM-DD, 1-line summary, and files touched -->
+
+- [x] 2026-11-28 — `Fit 1p` no longer snaps back to 100% on a slightly
+  overflowing resume. `shouldResetFitScale` now divides by `currentFitScale²`
+  and requires the conservative estimate to clear 92% of the content box, so a
+  fit is only released when the user has genuinely deleted enough to fit
+  comfortably at full size. `EditorWorkspace` compares a new pure
+  `fitContentKey(doc)` that ignores `fitScale`, tracks pending content edits in
+  a ref, and clears that marker inside `applyFitScale`, so a re-measure after a
+  `Fit 1p` click can never undo it; a real content/template/density edit still
+  releases the scale. Added the 930px/0.95/1000px regression plus a workspace
+  suite for fit-then-remeasure, fit-after-edit, edit-after-fit, and a saved fit.
+  Verified `npm run typecheck`, `npm test` (1341 pass, 118 files, up from 1332),
+  `npm run lint`. Files: `src/lib/pagination/fitScale.ts` (+ test),
+  `src/lib/pagination/fitContentKey.ts` (new, + test),
+  `src/components/editor/EditorWorkspace.tsx`
+  (+ `EditorWorkspace.fitReset.test.tsx`), `README.md`, `CONTEXT.md`,
+  `TASKS.md`. Playwright remains sandbox-blocked, so the real click/re-measure
+  feel is browser-unverified. The queue entry also carried a separately numbered
+  **Save PDF** tooltip fix; it was split back into its own Queue item so this
+  run stayed on one task.
 
 - [x] 2026-11-28 — JSON Resume export no longer turns education prose into
   course bullets. Queue and Inbox were both empty, so this clear round-trip bug

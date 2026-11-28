@@ -171,12 +171,26 @@ export function computeFitScale({
 }
 
 /**
+ * Headroom required before an applied fit is dropped automatically.
+ *
+ * The reset estimate is deliberately conservative: a fit is only released when
+ * the content comfortably fits at 100%, not when it is within a line of the
+ * page edge. Otherwise a resume that still needs the shrink loses it on the
+ * next re-measure and the user has to click `Fit 1p` again.
+ */
+const RESET_HEADROOM = 0.92;
+
+/**
  * Whether an applied fit can be dropped because the edited resume now fits at
  * full size.
  *
  * The measured heights already include the current fit scale (font size and
- * gaps), so dividing the total by `currentFitScale` estimates the same stack at
- * 100%. `contentHeightPx` must be the **unscaled** content box (the caller
+ * gaps). A linear `totalHeightPx / currentFitScale` estimate under-reports the
+ * unscaled height because wrapped prose shrinks roughly quadratically: a
+ * smaller font also fits more characters per line, so both the line count and
+ * the line height fall. Dividing by `currentFitScale²` is the conservative
+ * bound, and `RESET_HEADROOM` requires a comfortable fit before the scale is
+ * released. `contentHeightPx` must be the **unscaled** content box (the caller
  * passes the height for the document's configured margin, not the reclaimed
  * fit margin). A zero total means nothing has been measured yet, so it never
  * triggers a reset.
@@ -202,5 +216,8 @@ export function shouldResetFitScale({
     return false;
   }
 
-  return totalHeightPx / currentFitScale <= contentHeightPx;
+  return (
+    totalHeightPx / (currentFitScale * currentFitScale) <=
+    contentHeightPx * RESET_HEADROOM
+  );
 }

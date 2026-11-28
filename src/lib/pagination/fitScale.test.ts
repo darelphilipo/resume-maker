@@ -129,10 +129,10 @@ describe("computeFitMarginY", () => {
 });
 
 describe("shouldResetFitScale", () => {
-  it("resets once the fitted stack would fit at full size", () => {
+  it("resets once the fitted stack comfortably fits at full size", () => {
     expect(
       shouldResetFitScale({
-        totalHeightPx: 800,
+        totalHeightPx: 600,
         contentHeightPx: 1090,
         currentFitScale: 0.85,
       }),
@@ -147,6 +147,39 @@ describe("shouldResetFitScale", () => {
         currentFitScale: 0.85,
       }),
     ).toBe(false);
+  });
+
+  it("does not snap a slightly overflowing fit back to 100%", () => {
+    // Wrapped prose shrinks roughly quadratically with the fit scale, so the
+    // linear estimate (930 / 0.95 = 979px) wrongly claims a 1000px page can
+    // hold the unscaled stack. The conservative bound (930 / 0.95² = 1030px)
+    // keeps the fit instead of undoing a `Fit 1p` click on the next measure.
+    expect(
+      shouldResetFitScale({
+        totalHeightPx: 930,
+        contentHeightPx: 1000,
+        currentFitScale: 0.95,
+      }),
+    ).toBe(false);
+  });
+
+  it("requires comfortable headroom before releasing the scale", () => {
+    // 1010px at 100% fits a 1000px page linearly, but only just; the reset
+    // needs the conservative estimate to clear the 92% headroom.
+    expect(
+      shouldResetFitScale({
+        totalHeightPx: 900,
+        contentHeightPx: 1000,
+        currentFitScale: 0.9,
+      }),
+    ).toBe(false);
+    expect(
+      shouldResetFitScale({
+        totalHeightPx: 700,
+        contentHeightPx: 1000,
+        currentFitScale: 0.9,
+      }),
+    ).toBe(true);
   });
 
   it("does nothing at full size or before anything is measured", () => {

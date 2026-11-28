@@ -360,8 +360,9 @@ in control of every line, and your data stays on your device.
   beside the `1 page` label — or **Reset fit** inside **Review** — returns the
   page to 100% and shows the current size in its tooltip. When a fit drops below
   88%, **Review** also adds a quiet reminder to check readability before
-  exporting, while a minor fit stays silent. If you trim enough
-  content to fit at full size, the page grows back on its own.
+  exporting, while a minor fit stays silent. A fit you apply stays put until you
+  edit the resume; once you trim enough content for it to fit comfortably at
+  full size, the page grows back on its own.
 - **A calm page count.** A resume that fits on one page just shows quiet
   **1 page** status text in the top bar, with no extra row or pill stealing
   height from the paper. After a fit, the same label gains a small **Reset**
