@@ -401,10 +401,12 @@ jobs:
           git push origin --delete wip/opencode-checkpoint 2>/dev/null || true
 
           # A push authenticated with GITHUB_TOKEN does not trigger other workflows,
-          # so deploy.yml must be started manually in that case. A PAT push already
-          # triggers deploy.yml on push, so dispatching again would deploy twice.
+          # so both deploy workflows must be started manually in that case. A PAT push
+          # already triggers them on push, so dispatching again would deploy twice.
           if [ -n "$PAT" ]; then
-            echo "Pushed with GH_PAT - deploy.yml triggered by the push."
+            echo "Pushed with GH_PAT - deploy.yml and deploy-cloudflare.yml triggered by the push."
           else
-            gh workflow run deploy.yml --ref main || echo "::warning::could not dispatch deploy.yml"
+            for workflow in deploy.yml deploy-cloudflare.yml; do
+              gh workflow run "$workflow" --ref main || echo "::warning::could not dispatch $workflow"
+            done
           fi
