@@ -21,8 +21,11 @@ _empty
 _empty
 
 ## Queue (Ready for Next Run)
-
-- [ ] P1: Fix `Save PDF` hover tooltip rendering behind the Preview `Review ▾` button (`src/components/editor/EditorWorkspace.tsx`, `src/components/preview/PrintTriggerButton.tsx`).
+- [ ] P0: Fix `Fit 1p` immediately snapping back to `fitScale = 1` on slightly overflowing resumes (`src/lib/pagination/fitScale.ts`, `src/components/editor/EditorWorkspace.tsx`).
+  1. **Fix `shouldResetFitScale` underestimation (`fitScale.ts`):** Dividing `totalHeightPx / currentFitScale` linearly underestimates unscaled height because wrapped text shrinks roughly quadratically ($s^2$). Change the reset estimate to the conservative quadratic bound with headroom (`totalHeightPx / (currentFitScale * currentFitScale) <= contentHeightPx * 0.92`) so `autoResetFit` only triggers when the user has genuinely deleted enough content to comfortably fit at `100%`.
+  2. **Never auto-reset on a `fitScale`-only change (`EditorWorkspace.tsx`):** Guard the `autoResetFit` `useEffect` so it does not undo a `Fit 1p` click immediately after `applyFitScale` runs (only resetting after actual content/template/density edits).
+  3. **Unit test:** Add a regression test in `fitScale.test.ts` where `currentFitScale = 0.95` causes wrapped prose to drop from `1045px` to `930px` against `contentHeightPx = 1000px`, asserting `shouldResetFitScale` returns `false` instead of snapping back to `1`.
+  4. Fix `Save PDF` hover tooltip rendering behind the Preview `Review ▾` button (`src/components/editor/EditorWorkspace.tsx`, `src/components/preview/PrintTriggerButton.tsx`).
   1. Raise the top editor `<header>` stacking context in `EditorWorkspace.tsx` to `relative z-40` (and keep the `Save PDF` tooltip at `z-50`) so the print tooltip and `Export ▾` menu always layer cleanly above the Preview toolbar (`Review ▾`, `Fit 1p`).
 
 
