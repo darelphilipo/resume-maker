@@ -71,7 +71,7 @@ function ToolbarButton({
       aria-controls={controls}
       disabled={disabled}
       onClick={onClick}
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:opacity-30 disabled:hover:bg-transparent aria-pressed:bg-black/10 pointer-coarse:h-10 pointer-coarse:w-10"
+      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:opacity-30 disabled:hover:bg-transparent aria-pressed:bg-black/10 pointer-coarse:h-11 pointer-coarse:w-11"
     >
       {children}
     </button>
@@ -286,14 +286,15 @@ export function RichTextField({
         className="overflow-hidden rounded-lg border border-line bg-surface text-text transition-shadow focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 data-[trim-focus=true]:ring-2 data-[trim-focus=true]:ring-primary data-[trim-focus=true]:ring-offset-2"
       >
         {/*
-          * The 22rem Content column has ~270px of usable width. Eight 32px
-          * targets with 2px gaps fit exactly on fine pointers; coarse pointers
-          * keep 40px targets in one scrollable row, so Redo never wraps alone.
+          * The 22rem Content column has ~233px of usable width after the card
+          * and field padding. Eight 28px targets with 1px gaps total 231px, so
+          * fine pointers keep every control on one row without horizontal
+          * overflow; coarse pointers get 44px targets in one scrollable row.
           */}
         <div
           role="toolbar"
           aria-label={`Formatting for ${ariaLabel}`}
-          className="flex flex-nowrap items-center gap-0.5 overflow-x-auto border-b border-line bg-surface-muted p-0"
+          className="flex flex-nowrap items-center gap-px overflow-x-auto border-b border-line bg-surface-muted p-0"
         >
           <ToolbarButton
             label="Bold"

@@ -22,7 +22,7 @@ export async function createPresetResume(
   await page.waitForURL(/\/editor\/?\?id=/);
   await expect(page.getByRole("button", { name: "Save PDF" })).toBeVisible();
   await expandBasics(page);
-  await expect(page.getByLabel("Name")).not.toHaveValue("");
+  await expect(page.getByLabel("Name", { exact: true })).not.toHaveValue("");
 }
 
 /**
@@ -36,7 +36,40 @@ export async function expandBasics(page: Page): Promise<void> {
     await toggle.click();
   }
 
-  await expect(page.getByLabel("Name")).toBeVisible();
+  await expect(page.getByLabel("Name", { exact: true })).toBeVisible();
+}
+
+/**
+ * The launcher's JSON file input lives inside the collapsed **Backup &
+ * restore** disclosure and is `sr-only`. Open the panel first, then target the
+ * input by id — the old `#resume-json-input` selector no longer exists.
+ */
+export async function importBackupJson(
+  page: Page,
+  json: unknown,
+  options: { name?: string; waitForEditor?: boolean } = {},
+): Promise<void> {
+  const {
+    name = "resume-backup.json",
+    waitForEditor = true,
+  } = options;
+
+  await page.goto("/");
+  await page.getByRole("button", { name: /Backup & restore/ }).click();
+  await page.locator("#launcher-backup-panel").waitFor({ state: "visible" });
+
+  await page.locator("#resume-backup-input").setInputFiles({
+    name,
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      typeof json === "string" ? json : JSON.stringify(json),
+    ),
+  });
+
+  if (waitForEditor) {
+    await page.waitForURL(/\/editor\/?\?id=/);
+    await expect(page.getByRole("button", { name: "Save PDF" })).toBeVisible();
+  }
 }
 
 export async function showTab(

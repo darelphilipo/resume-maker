@@ -281,6 +281,21 @@ describe("Launcher", () => {
     expect(backupBadge?.className).toBe(pdfBadge?.className);
   });
 
+  it("uses the AA-contrast muted token for every quiet hint", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Launcher />);
+
+    await openBackupMenu(user);
+    await openPasteMenu(user);
+    await openAiMenu(user);
+
+    // #6a7683 is only 4.28:1 on white, so axe flags it as a serious contrast
+    // violation. All of those hints now share the darker muted token.
+    expect(container.innerHTML).not.toContain("text-[#6a7683]");
+    expect(screen.getByText(/No sample text/)).toHaveClass("text-muted");
+    expect(screen.getByText(/Markdown fences/)).toHaveClass("text-muted");
+  });
+
   it("keeps the AI prompt import manual: copy a prompt, paste a reply, no network call", async () => {
     const user = userEvent.setup();
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(

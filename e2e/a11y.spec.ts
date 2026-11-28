@@ -127,7 +127,7 @@ for (const viewport of VIEWPORTS) {
         page.evaluate(() => document.activeElement?.id === "basics-name"),
       );
 
-      const nameInput = page.getByLabel("Name");
+      const nameInput = page.getByLabel("Name", { exact: true });
 
       await page.keyboard.press("ControlOrMeta+A");
       await page.keyboard.insertText("Ada Lovelace");

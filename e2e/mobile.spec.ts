@@ -2,6 +2,7 @@ import { devices, expect, test, type Page } from "@playwright/test";
 
 import {
   createPresetResume,
+  importBackupJson,
   readPersistedDocument,
   readPrintCalls,
   showTab,
@@ -138,15 +139,7 @@ async function importMultiPageResume(page: Page): Promise<void> {
     }),
   );
 
-  await page.goto("/");
-  await page.locator("#resume-json-input").setInputFiles({
-    name: "multi-page.json",
-    mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify(persisted)),
-  });
-
-  await page.waitForURL(/\/editor\/?\?id=/);
-  await expect(page.getByRole("button", { name: "Save PDF" })).toBeVisible();
+  await importBackupJson(page, persisted, { name: "multi-page.json" });
 }
 
 async function swipeUpOverCanvas(page: Page): Promise<number> {

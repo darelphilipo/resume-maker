@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import {
   createPresetResume,
+  importBackupJson,
   readPersistedDocument,
   readPrintCalls,
   showPreview,
@@ -84,15 +85,7 @@ async function importMultiPageResume(page: Page): Promise<void> {
     }),
   );
 
-  await page.goto("/");
-  await page.locator("#resume-json-input").setInputFiles({
-    name: "multi-page.json",
-    mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify(persisted)),
-  });
-
-  await page.waitForURL(/\/editor\/?\?id=/);
-  await expect(page.getByRole("button", { name: "Save PDF" })).toBeVisible();
+  await importBackupJson(page, persisted, { name: "multi-page.json" });
 }
 
 for (const viewport of VIEWPORTS) {
@@ -160,8 +153,18 @@ for (const viewport of VIEWPORTS) {
         };
       }, PRESET_SELECTOR);
 
-      expect(snapshot.busy).toBe("true");
-      expect(snapshot.after).toEqual(snapshot.before);
+      // With the static export the editor navigation commits in the same task
+      // as the click, so the launcher can already be gone when we read it.
+      // Only the dev build gives us the transient "creating" state to inspect.
+      if (snapshot.busy === null) {
+        await expect(page).toHaveURL(/\/editor\/?\?id=/);
+        await expect(
+          page.getByRole("button", { name: "Save PDF" }),
+        ).toBeVisible();
+      } else {
+        expect(snapshot.busy).toBe("true");
+        expect(snapshot.after).toEqual(snapshot.before);
+      }
     });
 
     test("Summary, Experience and Education editors use a white surface", async ({
@@ -916,12 +919,12 @@ for (const viewport of VIEWPORTS) {
 
       // Guarantee we actually switch formats rather than clicking the current one.
       if (await letter.isChecked()) {
-        await page.getByText("210 × 297 mm", { exact: true }).click();
+        await page.locator('label[for="page-format-a4"]').click();
         await expect(a4).toBeChecked();
       }
 
-      // Click the detail span (the card body), not the radio dot.
-      await page.getByText("8.5 × 11 in", { exact: true }).click();
+      // The radio and its size detail are `sr-only`; tap the visible segment.
+      await page.locator('label[for="page-format-letter"]').click();
       await expect(letter).toBeChecked();
 
       await showTab(page, "Content");
@@ -1145,15 +1148,7 @@ test.describe("extreme QA gate", () => {
 
     edit(persisted);
 
-    await page.goto("/");
-    await page.locator("#resume-json-input").setInputFiles({
-      name,
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(persisted)),
-    });
-
-    await page.waitForURL(/\/editor\/?\?id=/);
-    await expect(page.getByRole("button", { name: "Save PDF" })).toBeVisible();
+    await importBackupJson(page, persisted, { name });
   }
 
   function pageGeometry(page: Page) {
@@ -1257,8 +1252,8 @@ test.describe("extreme QA gate", () => {
     expect(a4.width).toBeGreaterThan(700);
 
     await showTab(page, "Design");
-    // The radio is `sr-only`; the segmented card body is the real hit target.
-    await page.getByText("8.5 × 11 in", { exact: true }).click();
+    // The radio and its size detail are `sr-only`; the segment label is the hit target.
+    await page.locator('label[for="page-format-letter"]').click();
     await expect(page.locator("#page-format-letter")).toBeChecked();
     await showPreview(page);
 

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import {
   createPresetResume,
+  importBackupJson,
   openFirstExperienceEntry,
   readPersistedDocument,
   readPersistedJson,
@@ -108,7 +109,7 @@ test.describe("starter presets", () => {
 test("edits, reorders, undoes, and persists a resume", async ({ page }) => {
   await createPresetResume(page);
 
-  const nameInput = page.getByLabel("Name");
+  const nameInput = page.getByLabel("Name", { exact: true });
 
   await expect(nameInput).toHaveValue("Maya Chen");
   await nameInput.fill("Ada Lovelace");
@@ -160,7 +161,7 @@ test("edits, reorders, undoes, and persists a resume", async ({ page }) => {
   await expect(
     page.getByRole("banner").getByRole("heading", { level: 1, name: "Ada Lovelace" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Name")).toHaveValue("Ada Lovelace");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Ada Lovelace");
 
   await showPreview(page);
   await expect(page.locator("#panel-preview .resume-page").first()).toContainText(
@@ -280,15 +281,7 @@ test("sanitizes a hostile JSON import", async ({ page }) => {
   hostile.sections.experience.items[0].summary =
     '<p>ok</p><script>window.__pwned = true</script><img src=x onerror="window.__pwned = true">';
 
-  await page.goto("/");
-  await page.locator("#resume-json-input").setInputFiles({
-    name: "hostile.json",
-    mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify(hostile)),
-  });
-
-  await page.waitForURL(/\/editor\/?\?id=/);
-  await expect(page.getByRole("button", { name: "Save PDF" })).toBeVisible();
+  await importBackupJson(page, hostile, { name: "hostile.json" });
   await showPreview(page);
 
   await expect(
@@ -318,11 +311,9 @@ test("rejects invalid JSON without touching the loaded resume", async ({
 
   const editorUrl = page.url();
 
-  await page.goto("/");
-  await page.locator("#resume-json-input").setInputFiles({
+  await importBackupJson(page, "{ this is not json", {
     name: "broken.json",
-    mimeType: "application/json",
-    buffer: Buffer.from("{ this is not json"),
+    waitForEditor: false,
   });
 
   await expect(page.locator('p[role="alert"]')).toContainText(
@@ -332,7 +323,7 @@ test("rejects invalid JSON without touching the loaded resume", async ({
 
   await page.goto(editorUrl);
   await expect(page.getByRole("button", { name: "Save PDF" })).toBeVisible();
-  await expect(page.getByLabel("Name")).toHaveValue("Maya Chen");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Maya Chen");
   await expect(
     page.getByRole("banner").getByRole("heading", { level: 1, name: "Maya Chen" }),
   ).toBeVisible();

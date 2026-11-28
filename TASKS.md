@@ -17,11 +17,9 @@
 _empty
 
 ## In Progress (OpenCode Updates This)
+- [ ] P0: Restore a 100% green Playwright regression suite on `main` (test-helper contract fixes + confirmed app regressions).
+  **Plan (this run):** (1) repair the shared e2e contract — `getByLabel("Name", { exact: true })` in `e2e/helpers.ts` + `e2e/{a11y,flow}.spec.ts`, a shared `importBackupJson()` helper targeting `#resume-backup-input` across `e2e/{flow,mobile,pdf-output,layout-consistency}.spec.ts`, and the paper-size `Letter` label + preset-title fixes in `e2e/{layout-consistency,pdf-output}.spec.ts`; (2) fix the app regressions — 28px toolbar buttons in `src/components/editor/RichTextField.tsx`, AA contrast in `src/components/launcher/Launcher.tsx` + `src/app/globals.css`, and the mobile shell/Design offset in `src/components/editor/EditorWorkspace.tsx`; (3) serve the static `out/` build in `playwright.config.ts` and update the zoom/layout contracts in `e2e/zoom.spec.ts` + `e2e/layout-consistency.spec.ts`. Add unit regressions beside each changed component, then run `npm run typecheck && npm test`.
 
-_empty
-
-## Queue (Ready for Next Run)
-- [ ] P0: Restore a 100% green Playwright regression suite on `main` (test-helper contract fixes + confirmed app regressions) (`e2e/`, `playwright.config.ts`, `src/components/editor/RichTextField.tsx`, `src/components/launcher/Launcher.tsx`, `src/app/globals.css`, `src/components/editor/EditorWorkspace.tsx`).
   1. **Fix the 3 test-helper blockers driving ~190+ failures (`e2e/`):**
      - Change `getByLabel("Name")` → `getByLabel("Name", { exact: true })` (or scope to `#panel-content`) in `createPresetResume()` / shared e2e helpers so it stops colliding with `Modern Accent`'s `"Brand-colored name and section rules."` radio label.
      - Add a shared `importBackupJson()` helper opening `#launcher-backup-panel` and targeting `#resume-backup-input` (replacing stale `#resume-json-input` across the 12 import tests).
@@ -33,6 +31,11 @@ _empty
   3. **Production `webServer` & intentional contract updates (`playwright.config.ts`, `e2e/zoom.spec.ts`, `e2e/layout-consistency.spec.ts`):**
      - Serve the static `out/` build in `playwright.config.ts` instead of `next dev` (eliminating `<nextjs-portal>` click-blocking).
      - Update `e2e/zoom.spec.ts` (`zoom:39`) to pass `ctrlKey: true` for wheel zoom, adjust `layout:102` for instant static navigation, and verify `pdfjs-dist` stays lazy-loaded before raising the bundle-size budget from `1.5 MiB` to `1.75 MiB`.
+
+## Queue (Ready for Next Run)
+
+_empty
+
 ## Done
 <!-- Move completed items here with YYYY-MM-DD, 1-line summary, and files touched -->
 

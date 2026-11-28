@@ -11,7 +11,7 @@
   --brand-surface: #ffffff;
   --brand-surface-muted: #fbfaf7;
   --brand-line: #e3ddd2;
-  --brand-muted: #5b6a7a;
+  --brand-muted: #505e6d;
   --page-width: 210mm;
   --page-height: 297mm;
   --page-margin-x: 14pt;
@@ -74,7 +74,7 @@ body {
 
 .tiptap p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
-  /* #5b6a7a on white: 5.5:1, so empty editor hints stay readable. */
+  /* #505e6d on white: 6.6:1, so empty editor hints stay readable. */
   color: var(--brand-muted);
   float: left;
   height: 0;

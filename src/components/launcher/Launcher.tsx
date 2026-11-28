@@ -842,7 +842,7 @@ export function Launcher() {
             >
               Recent resumes
             </h2>
-            <p className="text-xs text-[#6a7683]">
+            <p className="text-xs text-muted">
               Saved in this browser. Pick up where you left off.
             </p>
           </div>
@@ -990,7 +990,7 @@ export function Launcher() {
                                   }`}
                                 />
                               </span>
-                              <span className="flex min-w-0 items-center gap-1.5 text-xs text-[#6a7683]">
+                              <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted">
                                 {isOpening ? (
                                   <CircleNotch
                                     size={12}
@@ -1090,7 +1090,7 @@ export function Launcher() {
                         {isDeleting ? (
                           <p
                             role="status"
-                            className="mt-2 text-xs text-[#6a7683]"
+                            className="mt-2 text-xs text-muted"
                           >
                             Delete this resume? This cannot be undone.
                           </p>
@@ -1180,7 +1180,7 @@ export function Launcher() {
               <span className="text-sm font-semibold">
                 {isReadingPdf ? "Reading..." : "Choose a PDF"}
               </span>
-              <span className="text-xs text-[#6a7683]">
+              <span className="text-xs text-muted">
                 Drop it here or tap to browse
               </span>
               <input
@@ -1202,7 +1202,7 @@ export function Launcher() {
                 <FileText size={16} aria-hidden />
                 <span className="truncate">{pdfFileName}</span>
                 {isReadingPdf ? (
-                  <span className="text-[#6a7683]">Reading...</span>
+                  <span className="text-muted">Reading...</span>
                 ) : null}
               </p>
             ) : null}
@@ -1247,12 +1247,12 @@ export function Launcher() {
               ? "Creating..."
               : "Start with a blank resume"}
           </button>
-          <p className="mt-2 text-xs text-[#6a7683]">
+          <p className="mt-2 text-xs text-muted">
             No sample text — just the standard empty sections, ready for your own
             details.
           </p>
 
-          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#6a7683]">
+          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">
             Or start from a role
           </p>
           <ul data-preset-list className="mt-2 grid gap-2.5 sm:grid-cols-2">
@@ -1320,7 +1320,7 @@ export function Launcher() {
         >
           Other ways to import
         </h2>
-        <p className="mt-1 text-xs text-[#6a7683]">
+        <p className="mt-1 text-xs text-muted">
           Already have resume text, a scanned PDF, or a backup? These stay tucked
           away so the two choices above stay quick on a phone.
         </p>
@@ -1342,7 +1342,7 @@ export function Launcher() {
             >
               Resume text
             </label>
-            <p id="resume-paste-hint" className="mt-1 text-xs text-[#6a7683]">
+            <p id="resume-paste-hint" className="mt-1 text-xs text-muted">
               One line is enough — paste your name, a role, or your whole resume.
               Headings and dates help, but they are optional.
             </p>
@@ -1443,7 +1443,7 @@ export function Launcher() {
               >
                 Assistant&apos;s JSON reply
               </label>
-              <p id="ai-json-hint" className="mt-1 text-xs text-[#6a7683]">
+              <p id="ai-json-hint" className="mt-1 text-xs text-muted">
                 Markdown fences, a little prose, and trailing commas are fine.
               </p>
               <textarea
@@ -1506,7 +1506,7 @@ export function Launcher() {
               <span className="text-sm font-medium">
                 {isRestoring ? "Restoring..." : "Choose a JSON file"}
               </span>
-              <span className="text-xs text-[#6a7683]">
+              <span className="text-xs text-muted">
                 Drop it here or tap to browse
               </span>
               <input
@@ -1528,7 +1528,7 @@ export function Launcher() {
                 <FileText size={16} aria-hidden />
                 <span className="truncate">{backupFileName}</span>
                 {isRestoring ? (
-                  <span className="text-[#6a7683]">Restoring...</span>
+                  <span className="text-muted">Restoring...</span>
                 ) : null}
               </p>
             ) : null}

@@ -264,19 +264,19 @@ describe("RichTextField", () => {
 
     expect(toolbar).toHaveClass(
       "flex-nowrap",
-      "gap-0.5",
+      "gap-px",
       "overflow-x-auto",
       "p-0",
     );
-    expect(toolbar).not.toHaveClass("flex-wrap");
+    expect(toolbar).not.toHaveClass("flex-wrap", "gap-0.5");
     expect(toolbar).toContainElement(bold);
     expect(toolbar).toContainElement(redo);
     for (const button of toolbar.querySelectorAll("button")) {
-      // 32px on fine pointers (8 × 32 + gaps fit the 22rem column); 40px on
-      // touch, where the row scrolls rather than leaving Redo on a second row.
-      expect(button).toHaveClass("h-8", "w-8", "shrink-0");
-      expect(button).toHaveClass("pointer-coarse:h-10", "pointer-coarse:w-10");
-      expect(button).not.toHaveClass("min-h-9", "min-w-7");
+      // 28px on fine pointers (8 × 28 + 7 × 1 = 231px fits the 233px column
+      // without overflow); 44px on touch, where the row scrolls instead.
+      expect(button).toHaveClass("h-7", "w-7", "shrink-0");
+      expect(button).toHaveClass("pointer-coarse:h-11", "pointer-coarse:w-11");
+      expect(button).not.toHaveClass("min-h-9", "min-w-7", "h-8", "w-8");
     }
   });
 

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import {
   createPresetResume,
+  importBackupJson,
   readPersistedDocument,
   showPreview,
   showTab,
@@ -136,11 +137,9 @@ async function setPaperSize(
   format: "a4" | "letter",
 ): Promise<void> {
   await showTab(page, "Design");
-  await page
-    .getByText(format === "a4" ? "210 × 297 mm" : "8.5 × 11 in", {
-      exact: true,
-    })
-    .click();
+  // The radio and its dimension detail are `sr-only`; the visible segment
+  // label is the real hit target (and reads the same for both sizes).
+  await page.locator(`label[for="page-format-${format}"]`).click();
   await expect(page.locator(`#page-format-${format}`)).toBeChecked();
 }
 
@@ -221,14 +220,9 @@ async function importDenseResume(page: Page): Promise<void> {
     }),
   );
 
-  await page.goto("/");
-  await page.locator("#resume-json-input").setInputFiles({
+  await importBackupJson(page, persisted, {
     name: "dense-multi-page.json",
-    mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify(persisted)),
   });
-  await page.waitForURL(/\/editor\/?\?id=/);
-  await expect(page.getByRole("button", { name: "Save PDF" })).toBeVisible();
 }
 
 for (const format of ["a4", "letter"] as const) {

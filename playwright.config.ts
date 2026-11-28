@@ -7,8 +7,12 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3000",
   },
+  // Serve the production `out/` export, not `next dev`: the dev overlay
+  // (<nextjs-portal>) intercepted pointer clicks and made otherwise correct
+  // selectors fail. `npm run build` must run before the suite (bundle.spec.ts
+  // already checks the export exists).
   webServer: {
-    command: "npm run dev",
+    command: "node e2e/static-server.mjs",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

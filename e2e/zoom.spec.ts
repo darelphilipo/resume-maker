@@ -36,6 +36,21 @@ async function settle(page: Page): Promise<void> {
   );
 }
 
+/**
+ * The app deliberately ignores plain wheel events so two-finger scrolling still
+ * reaches the page scroller (#5 in CONTEXT.md). Hold Control while wheeling so
+ * the synthesised event has `ctrlKey: true` and actually reaches the zoom gate.
+ */
+async function zoomWheel(page: Page, deltaY: number): Promise<void> {
+  await page.keyboard.down("Control");
+
+  try {
+    await page.mouse.wheel(0, deltaY);
+  } finally {
+    await page.keyboard.up("Control");
+  }
+}
+
 test("one wheel notch is a small multiplicative zoom step", async ({
   page,
 }) => {
@@ -59,7 +74,7 @@ test("one wheel notch is a small multiplicative zoom step", async ({
 
   expect(initial).toBeGreaterThan(0);
 
-  await page.mouse.wheel(0, -100);
+  await zoomWheel(page, -100);
   await settle(page);
 
   const afterOneNotch = await readScale(page);
@@ -68,14 +83,14 @@ test("one wheel notch is a small multiplicative zoom step", async ({
   expect(afterOneNotch / initial).toBeLessThanOrEqual(1.15);
   expect(afterOneNotch).toBeLessThan(MAX_SCALE);
 
-  await page.mouse.wheel(0, -100);
+  await zoomWheel(page, -100);
   await settle(page);
 
   const afterTwoNotches = await readScale(page);
 
   expect(afterTwoNotches).toBeGreaterThan(afterOneNotch);
 
-  await page.mouse.wheel(0, 100);
+  await zoomWheel(page, 100);
   await settle(page);
 
   const afterNotchDown = await readScale(page);
