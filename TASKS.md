@@ -34,7 +34,15 @@ _empty
 
 ## Queue (Ready for Next Run)
 
-_empty
+- [ ] P1: Fix final 7 authoring & preview quirks from UX capture (`src/lib/lint/resumeLint.ts`, `src/components/editor/ResumeLintPopover.tsx`, `src/components/editor/EntryDrawer.tsx`, `src/templates/variants/variants.css`, `src/components/preview/LiveCanvasViewport.tsx`).
+  1. **No stray space before added periods (`resumeLint.ts`):** Trim trailing whitespace right before inserting `.` in `addTrailingPeriod` so `[action] ` becomes `[action].` instead of `[action] .`.
+  2. **Consistent `Tidy` counts (`ResumeLintPopover.tsx`):** Align the `Tidy` button badge and modal card badge (e.g., label the card count `"3 bullets"` instead of a bare `"3"` next to `"1 issue"`), and hide or simplify the `"3 with a period · 0 without"` line when `"No bullet issues found"` is shown.
+  3. **Fix mobile `EntryDrawer` bottom cutoff (`EntryDrawer.tsx`):** Ensure `Drawer.Content` anchors cleanly to `bottom: 0` with `max-h-[90dvh]` (no ~310px overflow past the viewport bottom).
+  4. **Tighten `Hybrid Skills-First` box padding (`variants.css`):** Slightly reduce the vertical padding/margin on the boxed Skills panel in `Hybrid Skills-First` so default presets stay cleanly on `1 page` matching the other 5 templates.
+  5. **Clean `ATS` bar, `6s Scan` copy & `aria-pressed` (`LiveCanvasViewport.tsx`):**
+     - Hide page count (`1 page` / `2 pages`) and `Fit 1p` when `mode === "ats"`.
+     - Shorten the `6s Scan` active bar text to `"6s Scan: key highlights"` so it never truncates beside `Turn off` at `390px`.
+     - Verify `Visual` (`aria-pressed={mode === "canvas"}`) and `ATS` (`aria-pressed={mode === "ats"}`) never both report `aria-pressed="true"` at the same time.
 
 ## Done
 <!-- Move completed items here with YYYY-MM-DD, 1-line summary, and files touched -->
