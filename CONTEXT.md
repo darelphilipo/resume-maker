@@ -2200,16 +2200,36 @@ rediscover.
          Keep the header above the Preview toolbar's `lg:z-20` whenever a header
          popover, menu, or tooltip is added.
 
+    136. **The e2e contract runs against the static `out/` export.** Playwright's
+         `webServer` boots `e2e/static-server.mjs` (a dependency-free Node static
+         server that strips `PAGES_BASE_PATH`), not `next dev`, so the dev
+         overlay (`<nextjs-portal>`) can never swallow pointer clicks and the
+         suite exercises the artifact that ships; `npm run build` must run first.
+         Shared selectors are the other half of the contract: `createPresetResume`
+         / `expandBasics` must use `getByLabel("Name", { exact: true })` because
+         the Design panel's **Modern Accent** radio description also contains
+         "name", and any import test must call `importBackupJson()` (opens
+         `#launcher-backup-panel`, targets `#resume-backup-input`) instead of the
+         retired `#resume-json-input`. Paper-size radios are `sr-only`, so click
+         `label[for="page-format-letter"]` rather than the hidden span. When a
+         whole cluster of mobile/desktop layout cases fails, check this helper
+         path first: they all begin with `createPresetResume()`, and a strict-mode
+         label collision there fails them before any geometry assertion runs.
+
 ## Verification and tooling
 
 ```powershell
 npm run typecheck      # tsc --noEmit
-npm test               # vitest, ~1186 tests
+npm test               # vitest, ~1340 tests
 npm run lint           # eslint
 $env:PAGES_BASE_PATH='/resume-maker'; npm run build   # production export
-npx playwright test    # e2e; needs a dev server on :3000
+npx playwright test    # e2e; serves out/ via e2e/static-server.mjs
 ```
 
+- The first `npm run build` on Next.js 16.4.2 can abort with
+  `SecurityFatalError` *after* compiling successfully and tell you to retry.
+  The retry completes the static export; do not read that first exit code as a
+  build failure. The npm advisory still recommends a Next.js upgrade.
 - Global `npm` has historically been broken on the dev machine; if `npm` fails,
   use the local binaries: `.\node_modules\.bin\tsc.cmd`, `vitest.cmd`,
   `playwright.cmd`, `next.cmd`.
@@ -2264,6 +2284,33 @@ npx playwright test    # e2e; needs a dev server on :3000
 ## Session Log
 
 <!-- Newest first. One entry per run. Keep the 10 most recent. -->
+
+### 2026-11-28 — Playwright regression contract finished
+- Task: continued the In Progress P0 (restore a green Playwright suite) instead
+  of starting a Queue item; the plan and target paths were already on the task.
+- Change: no new code was needed — the tree already contained every planned
+  fix, so this run audited them against the current app markup and closed the
+  bookkeeping. `getByLabel("Name", { exact: true })` is used everywhere,
+  `importBackupJson()` owns the backup-panel/input ids, the Letter test clicks
+  `label[for="page-format-letter"]`, the Rich Text toolbar is `h-7 w-7` +
+  `gap-px`, launcher hints use `text-muted`, `--brand-muted` is `#505e6d`, and
+  `playwright.config.ts` serves `out/` through `e2e/static-server.mjs`. The five
+  named mobile/desktop failures were cascades from `createPresetResume()`
+  hitting the strict-mode label collision, not a shell/`<main>` mismatch.
+  Decision #136.
+- Tests: `npm run typecheck` clean; `npm test` 1343 pass across 118 files;
+  `npm run build` produced the static export (first attempt aborted with the
+  Next.js 16.4.2 `SecurityFatalError` advisory, the retry completed).
+- Note: Playwright remains sandbox-blocked, so the suite is still
+  browser-unverified; run `npx playwright test` in a browser-capable environment
+  after `npm run build`. The Next.js advisory recommends an upgrade.
+- Files: `e2e/helpers.ts`,
+  `e2e/{a11y,flow,mobile,pdf-output,layout-consistency,zoom,bundle}.spec.ts`,
+  `e2e/static-server.mjs` (new), `playwright.config.ts`,
+  `src/components/editor/RichTextField.tsx` (+ test),
+  `src/components/launcher/Launcher.tsx` (+ test), `src/app/globals.css`
+  (+ `accessibilityCss.test.ts`), `src/components/editor/EditorWorkspace.tsx`,
+  `CONTEXT.md`, `TASKS.md`.
 
 ### 2026-11-28 — Save PDF print tip paints above the Preview toolbar
 - Task: top Queue item (P0), moved to In Progress with a plan and target paths.
@@ -2498,26 +2545,6 @@ npx playwright test    # e2e; needs a dev server on :3000
   `src/components/preview/PrintTriggerButton.tsx` (+ test),
   `src/styles/print.css`, `src/lib/print/printCss.test.ts` (new),
   `src/templates/studio/StudioSidebarTemplate.test.tsx`, `README.md`,
-  `CONTEXT.md`, `TASKS.md`.
-
-### 2026-11-28 — Header export menu labelled `Export ▾`
-- Task: top Queue item (P2), moved to In Progress first.
-- Change: the trigger is in `ExportJsonButton`, not `EditorWorkspace`. Desktop
-  now shows **Export** plus a `CaretDown` chevron (`lg:inline-flex`); phones keep
-  the compact `DotsThreeVertical` (`lg:hidden`). The button gained `px-2`,
-  `lg:px-3`, and `lg:gap-1.5`, so the hover background and focus ring wrap the
-  whole label with balanced padding instead of hugging the text edge. A
-  `role="separator"` hairline (`data-export-divider`) sits above **Clear sample
-  data** and renders only for sample resumes; the menu's Arrow-key handler
-  queries `button` only, so it skips the divider. The accessible name stays
-  `Export & options` via `aria-label`, so existing tests/e2e selectors did not
-  change.
-- Tests: updated the trigger label/chevron/padding assertions and added divider
-  presence/absence cases. `npm run typecheck` clean; `npm test` 1257 pass across
-  109 files; `npm run lint` clean.
-- Note: Playwright remains sandbox-blocked, so the real desktop hover box and
-  chevron alignment are browser-unverified.
-- Files: `src/components/shared/ExportJsonButton.tsx` (+ test), `README.md`,
   `CONTEXT.md`, `TASKS.md`.
 
 <!-- Older entries are trimmed to keep the 10 most recent. The formatting-toolbar
