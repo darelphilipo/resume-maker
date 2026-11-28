@@ -21,17 +21,18 @@ _empty
 _empty
 
 ## Queue (Ready for Next Run)
-- [ ] P0: Fix confirmed Playwright production-build regressions and update stale test contracts (`src/components/editor/RichTextField.tsx`, `src/components/launcher/Launcher.tsx`, `src/app/globals.css`, `src/components/editor/EditorWorkspace.tsx`, `playwright.config.ts`, `e2e/zoom.spec.ts`, `e2e/layout-consistency.spec.ts`, `e2e/mobile.spec.ts`).
-  1. **Fix `RichTextField` toolbar overflow (`RichTextField.tsx` lines 74 & 296):** Change desktop fine-pointer `ToolbarButton` from `w-8` (`32px`) + `gap-0.5` (`2px`) (`270px` total) to `h-7 w-7` (`28px`) + `gap-px` (`1px`) (`231px` total, keeping `pointer-coarse:h-11 pointer-coarse:w-11` on touch) so all 8 toolbar buttons fit cleanly inside `233px` (`scrollWidth <= clientWidth`, fixing `layout:217`).
-  2. **Fix both WCAG AA contrast regressions (`Launcher.tsx`, `globals.css`):**
-     - Replace hardcoded `text-[#6a7683]` on lines `1250`, `1255`, and `1446` (`ai-json-hint`) in `Launcher.tsx` with `text-muted`.
-     - Darken `--brand-muted` in `src/app/globals.css` (line 14) slightly from `#5b6a7a` to `#505e6d` so `text-muted` passes WCAG AA (`>= 4.5:1`) on both `#ffffff` (`bg-surface`) and warm cream (`bg-surface-muted` on the collapsed `Basics` row at `EditorWorkspace.tsx:627`).
-  3. **Verify mobile shell & Design 4px offset (`EditorWorkspace.tsx`, `e2e/mobile.spec.ts`, `e2e/layout-consistency.spec.ts`):**
-     - Line 477 of `EditorWorkspace.tsx` already sets `fixed inset-0 flex h-dvh flex-col overflow-hidden` on `< lg`. Inspect why `layout:349`, `layout:725`, `mobile:194`, `mobile:225`, and `layout:797` failed against the production `out/` build (check whether the test queried the wrong ancestor wrapper or if `my-auto` / `overflow` on `<main>` prevented `main.scrollTop` from advancing) and fix whichever side is at fault.
-  4. **Run Playwright on static production export & update intentional test contracts:**
-     - Point `playwright.config.ts` `webServer` to serve the static `out/` build instead of `next dev` (eliminating `<nextjs-portal>` click-interception).
-     - Update `e2e/zoom.spec.ts` (`zoom:39`) to send `ctrlKey: true` for wheel zoom (matching intentional plain-wheel scrolling).
-     - Update `layout:102` (fast static navigation clears `aria-busy` immediately) and bump the bundle-size budget to `1.75 MiB` after verifying `pdfjs-dist` remains lazy-loaded.
+- [ ] P0: Restore a 100% green Playwright regression suite on `main` (test-helper contract fixes + confirmed app regressions) (`e2e/`, `playwright.config.ts`, `src/components/editor/RichTextField.tsx`, `src/components/launcher/Launcher.tsx`, `src/app/globals.css`, `src/components/editor/EditorWorkspace.tsx`).
+  1. **Fix the 3 test-helper blockers driving ~190+ failures (`e2e/`):**
+     - Change `getByLabel("Name")` → `getByLabel("Name", { exact: true })` (or scope to `#panel-content`) in `createPresetResume()` / shared e2e helpers so it stops colliding with `Modern Accent`'s `"Brand-colored name and section rules."` radio label.
+     - Add a shared `importBackupJson()` helper opening `#launcher-backup-panel` and targeting `#resume-backup-input` (replacing stale `#resume-json-input` across the 12 import tests).
+     - Fix the `getByText("8.5 × 11 in")` selector (click the visible `Letter` label instead of the covered `sr-only` span) and update the stale preset-title assertion.
+  2. **Fix the confirmed app regressions (`RichTextField.tsx`, `Launcher.tsx`, `globals.css`, `EditorWorkspace.tsx`):**
+     - **`RichTextField.tsx` (lines 74 & 296):** Change desktop fine-pointer `ToolbarButton` to `h-7 w-7` (`28px`) + `gap-px` (`1px`) = `231px <= 233px` (keeping `pointer-coarse:h-11 pointer-coarse:w-11` on touch) so all 8 toolbar buttons fit with zero horizontal overflow (`layout:217`).
+     - **WCAG AA contrast (`Launcher.tsx`, `globals.css`):** Replace hardcoded `text-[#6a7683]` on lines `1250`, `1255`, and `1446` in `Launcher.tsx` with `text-muted`, and darken `--brand-muted` in `globals.css` (line 14) from `#5b6a7a` to `#505e6d` so `Basics`'s summary name (`EditorWorkspace.tsx:627`) passes `>= 4.5:1` on `bg-surface-muted`.
+     - **Mobile shell & Design offset (`EditorWorkspace.tsx`, `e2e/mobile.spec.ts`, `e2e/layout-consistency.spec.ts`):** Verify why `layout:349`, `layout:725`, `mobile:194`, `mobile:225`, and `layout:797` failed against the production `out/` build (line 477 already has `fixed inset-0 ... overflow-hidden`) and fix the exact selector or `<main>` scroll/alignment mismatch.
+  3. **Production `webServer` & intentional contract updates (`playwright.config.ts`, `e2e/zoom.spec.ts`, `e2e/layout-consistency.spec.ts`):**
+     - Serve the static `out/` build in `playwright.config.ts` instead of `next dev` (eliminating `<nextjs-portal>` click-blocking).
+     - Update `e2e/zoom.spec.ts` (`zoom:39`) to pass `ctrlKey: true` for wheel zoom, adjust `layout:102` for instant static navigation, and verify `pdfjs-dist` stays lazy-loaded before raising the bundle-size budget from `1.5 MiB` to `1.75 MiB`.
 ## Done
 <!-- Move completed items here with YYYY-MM-DD, 1-line summary, and files touched -->
 
