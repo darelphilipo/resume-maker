@@ -28,6 +28,8 @@ jobs:
       # Next.js may stop the first `next build` with a one-time security
       # advisory notice that asks you to rerun the same command.
       - run: npm run build || npm run build
+        env:
+          NEXT_PUBLIC_ANALYTICS_ENABLED: "1"
       - name: Publish to Cloudflare Pages
         uses: cloudflare/wrangler-action@v4
         with:
