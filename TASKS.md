@@ -22,7 +22,8 @@ _empty
 
 ## Queue (Ready for Next Run)
 
-_empty
+- [ ] P1: Fix `Save PDF` hover tooltip rendering behind the Preview `Review ▾` button (`src/components/editor/EditorWorkspace.tsx`, `src/components/preview/PrintTriggerButton.tsx`).
+  1. Raise the top editor `<header>` stacking context in `EditorWorkspace.tsx` to `relative z-40` (and keep the `Save PDF` tooltip at `z-50`) so the print tooltip and `Export ▾` menu always layer cleanly above the Preview toolbar (`Review ▾`, `Fit 1p`).
 
 
 
