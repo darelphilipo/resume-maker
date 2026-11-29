@@ -2219,11 +2219,22 @@ rediscover.
          path first: they all begin with `createPresetResume()`, and a strict-mode
          label collision there fails them before any geometry assertion runs.
 
+    137. **A bare `YYYY` is a whole year, not an empty date.** `MonthSelect`
+         stores year-only values on purpose, and the paste parser already expands
+         a year-only token to `YYYY-01` (start) / `YYYY-12` (end). Date helpers
+         must do the same: `sortEntries.ts` keeps a private `sortableMonth(value,
+         edge)` that falls back to `YYYY-01`/`YYYY-12` for a bare year, and
+         `isUndatedEntry`, `rankingMonth`, the start-date tiebreak, and
+         `dateRangeWarning` all go through it. `toMonthValue` stays ISO-only so
+         input parsing keeps rejecting a bare year. Skipping this fallback made a
+         year-dated role count as undated (bottom of the list, Sort button
+         hidden) and silenced the reversed-range warning.
+
 ## Verification and tooling
 
 ```powershell
 npm run typecheck      # tsc --noEmit
-npm test               # vitest, ~1340 tests
+npm test               # vitest, ~1350 tests
 npm run lint           # eslint
 $env:PAGES_BASE_PATH='/resume-maker'; npm run build   # production export
 npx playwright test    # e2e; serves out/ via e2e/static-server.mjs
@@ -2287,6 +2298,24 @@ npx playwright test    # e2e; serves out/ via e2e/static-server.mjs
 ## Session Log
 
 <!-- Newest first. One entry per run. Keep the 10 most recent. -->
+
+### 2026-11-29 — Year-only dates sort and warn instead of counting as undated
+- Task: Queue and Inbox were both empty, so this run promoted one clear bug into
+  In Progress first (Decision #137).
+- Change: `sortEntries.ts` gained a private `sortableMonth(value, edge)` that
+  treats a bare `YYYY` as `YYYY-01` for a start and `YYYY-12` for an end (the
+  paste parser's `normalizeDateToken` convention), used by `isUndatedEntry`,
+  `rankingMonth`, the start-date tiebreak, and `dateRangeWarning`. Before this,
+  `toMonthValue("2020")` returned `""`, so a year-dated role counted as undated
+  (bottom of the list, **Sort newest first** hidden) and
+  `dateRangeWarning("2020", "2018")` stayed silent. `toMonthValue` stays
+  ISO-only.
+- Tests: year-only vs undated ordering, year-only vs month ordering, reorder
+  detection (`isNewestFirst` false for two year-only entries), and reversed
+  year-only / year-vs-month warnings (4 new cases). `npm run typecheck` clean;
+  `npm test` 1350 pass across 119 files (baseline 1346).
+- Files: `src/lib/date/sortEntries.ts`,
+  `src/lib/date/sortEntries.test.ts`, `README.md`, `CONTEXT.md`, `TASKS.md`.
 
 ### 2026-11-28 — Final authoring & preview quirks (period spacing, Tidy units, drawer anchor, ATS bar)
 - Task: top Queue item (P1), moved to In Progress with a plan and target paths.
@@ -2507,49 +2536,6 @@ npx playwright test    # e2e; serves out/ via e2e/static-server.mjs
   across 114 files (baseline 1310).
 - Files: `src/lib/date/month.ts` (+ test), `src/lib/schema/jsonResume.test.ts`,
   `README.md`, `CONTEXT.md`, `TASKS.md`.
-
-### 2026-11-28 — Privacy-first anonymous click analytics
-- Task: top Queue item (P2), moved to In Progress first.
-- Change: new `src/lib/analytics/events.ts` is the closed event/meta allowlist
-  plus a strict payload parser (`{ event, meta, device }` only, extra keys
-  rejected). `trackEvent` sends through `navigator.sendBeacon("/api/event")`
-  with a `keepalive` fetch fallback and no-ops on localhost, Do Not Track, and
-  offline. `functions/api/event.ts` validates the same allowlist, maps the raw
-  User-Agent to coarse `os`/`browser` enums, writes
-  `blobs: [event, meta, device, os, browser]` + `indexes: [event]` to Analytics
-  Engine, and returns `204` even when the binding is absent. Wired onboarding
-  (`start_*`, `recent_*`), activation (`editor_first_edit`, `section_added`,
-  `section_reordered`), tools (`tool_*`, `ats_copy`), design
-  (`template_selected`, `design_changed`), and export (`pdf_export`,
-  `json_export`). The home footer now carries the one-line privacy note.
-  Decision #127.
-- Tests: new `events.test.ts` (strict allowlist, extra-key rejection, template
-  and preset parity), `userAgent.test.ts` (iOS/Android/desktop UA families),
-  `trackEvent.test.ts` (DNT/localhost/offline opt-outs, exact payload, transport
-  failure), and `eventFunction.test.ts` (204/400, coarse blobs, missing or
-  broken binding). `npm run typecheck` clean; `npm test` 1310 pass across 114
-  files; `npm run lint` clean.
-- Note: the GitHub Pages workflow has no Functions runtime, so the beacon is
-  inert (silently dropped) until the static output is also served by Cloudflare
-  Pages with the `ANALYTICS` binding. The runner has no delete tool, so a
-  one-shot self-deleting test moved the handler test out of `functions/` (a
-  `.test.ts` there would be bundled as a Pages route).
-- Files: `src/lib/analytics/events.ts` (new, + test),
-  `src/lib/analytics/trackEvent.ts` (new, + test),
-  `src/lib/analytics/userAgent.ts` (new, + test),
-  `src/lib/analytics/eventFunction.test.ts` (new),
-  `functions/api/event.ts` (new), `src/app/page.tsx`,
-  `src/components/launcher/Launcher.tsx`,
-  `src/components/editor/EditorWorkspace.tsx`,
-  `src/components/editor/SectionList.tsx`,
-  `src/components/editor/DesignPanel.tsx`,
-  `src/components/editor/ReviewMenu.tsx`,
-  `src/components/editor/ResumeLintPopover.tsx`,
-  `src/components/editor/JdMatchDrawer.tsx`,
-  `src/components/preview/AtsTextView.tsx`,
-  `src/components/preview/PrintTriggerButton.tsx`,
-  `src/components/shared/ExportJsonButton.tsx`, `README.md`, `CONTEXT.md`,
-  `TASKS.md`.
 
 <!-- Older entries are trimmed to keep the 10 most recent. The formatting-toolbar
      guard (Decision #39), Playwright

@@ -27,6 +27,20 @@ _empty
 ## Done
 <!-- Move completed items here with YYYY-MM-DD, 1-line summary, and files touched -->
 
+- [x] 2026-11-29 — **Year-only dates now sort and warn.** A bare `YYYY`
+  (`MonthSelect` stores one when only the year is known) was normalized to `""`
+  by `toMonthValue`, so a year-dated entry counted as undated, sorted below every
+  month-dated entry, and could never be reordered by **Sort newest first**;
+  `dateRangeWarning("2020", "2018")` also stayed silent. `sortEntries.ts` now has
+  one `sortableMonth(value, edge)` helper that fills a bare year as `YYYY-01`
+  for a start and `YYYY-12` for an end (matching the paste parser's
+  `normalizeDateToken` convention), used by `isUndatedEntry`, `rankingMonth`, the
+  start-date tiebreak, and `dateRangeWarning`. `toMonthValue` stays ISO-only.
+  Tests cover year-vs-undated ordering, year-only vs month ordering, reorder
+  detection, and the reversed-range warning (4 new cases; suite 1350 green).
+  Files: `src/lib/date/sortEntries.ts`,
+  `src/lib/date/sortEntries.test.ts`, `README.md`, `CONTEXT.md`, `TASKS.md`.
+
 - [x] 2026-11-28 — Fixed the final authoring & preview quirks from the UX
   capture (5 sub-items). `addTrailingPeriod` trims whitespace at the insertion
   point (including before `<br>` / the final block close and one tucked inside

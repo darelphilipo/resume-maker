@@ -200,7 +200,9 @@ in control of every line, and your data stays on your device.
 - One Month + Year picker for every date field (month list plus a four-digit
   year), so `2023-10` stays consistent and no browser opens a slow year
   scroller. A year on its own is enough when that is all you know, and prints as
-  `2018 — 2019`. Stray years outside 1950–2100 are caught right under the field
+  `2018 — 2019`; sorting and the end-before-start note treat it as the whole
+  year, so a year-only entry is never mistaken for an undated one. Stray years
+  outside 1950–2100 are caught right under the field
   and never reach the preview or PDF. End dates for current roles and ongoing
   projects have a **Present** toggle, and a quiet note appears under the End date
   when it sits before the Start date. Languages use a 0–5 **Level** slider with

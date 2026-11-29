@@ -18,15 +18,38 @@ export function isPresentEntry(item: DateSortableEntry): boolean {
   return PRESENT_PATTERN.test((item.endDate ?? "").trim());
 }
 
-function sortableMonth(value: string | undefined): string {
-  return value ? toMonthValue(value) : "";
+/**
+ * A stored date as a comparable `YYYY-MM`. A bare year is a valid stored value
+ * (`MonthSelect` keeps one when the user only knows the year), so it fills in
+ * the first month for a start date and the last month for an end date — the
+ * same `-01` / `-12` convention the paste parser uses for year-only ranges.
+ * Without this, `toMonthValue("2020")` is `""` and a year-dated role counted as
+ * undated.
+ */
+function sortableMonth(
+  value: string | undefined,
+  yearEdge: "01" | "12",
+): string {
+  if (!value) {
+    return "";
+  }
+
+  const month = toMonthValue(value);
+
+  if (month !== "") {
+    return month;
+  }
+
+  const trimmed = value.trim();
+
+  return /^\d{4}$/.test(trimmed) ? `${trimmed}-${yearEdge}` : "";
 }
 
 function isUndatedEntry(item: DateSortableEntry): boolean {
   return (
     !isPresentEntry(item) &&
-    sortableMonth(item.startDate) === "" &&
-    sortableMonth(item.endDate) === ""
+    sortableMonth(item.startDate, "01") === "" &&
+    sortableMonth(item.endDate, "12") === ""
   );
 }
 
@@ -36,9 +59,9 @@ function isUndatedEntry(item: DateSortableEntry): boolean {
  * more recent than one that ended in 2020.
  */
 function rankingMonth(item: DateSortableEntry): string {
-  const end = sortableMonth(item.endDate);
+  const end = sortableMonth(item.endDate, "12");
 
-  return end !== "" ? end : sortableMonth(item.startDate);
+  return end !== "" ? end : sortableMonth(item.startDate, "01");
 }
 
 /** Descending month comparison where a blank date sorts below any real month. */
@@ -94,8 +117,8 @@ export function sortEntriesNewestFirst<T extends DateSortableEntry>(
       }
 
       const startDifference = compareMonthDescending(
-        sortableMonth(a.item.startDate),
-        sortableMonth(b.item.startDate),
+        sortableMonth(a.item.startDate, "01"),
+        sortableMonth(b.item.startDate, "01"),
       );
 
       if (startDifference !== 0) {
@@ -128,8 +151,8 @@ export function dateRangeWarning(
     return null;
   }
 
-  const start = toMonthValue(startDate);
-  const end = toMonthValue(endDate);
+  const start = sortableMonth(startDate, "01");
+  const end = sortableMonth(endDate, "12");
 
   if (start === "" || end === "") {
     return null;

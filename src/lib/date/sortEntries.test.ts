@@ -95,6 +95,44 @@ describe("sortEntriesNewestFirst", () => {
       "start-only-old",
     ]);
   });
+
+  it("ranks year-only dates above undated entries", () => {
+    const items = [
+      entry("undated"),
+      entry("year-only", { startDate: "2018", endDate: "2020" }),
+      entry("month-dated", { startDate: "2021-01", endDate: "2021-06" }),
+    ];
+
+    expect(ids(sortEntriesNewestFirst(items))).toEqual([
+      "month-dated",
+      "year-only",
+      "undated",
+    ]);
+  });
+
+  it("orders year-only ranges against each other and against months", () => {
+    const items = [
+      entry("y2019", { startDate: "2018", endDate: "2019" }),
+      entry("y2020", { startDate: "2019", endDate: "2020" }),
+      entry("m2020", { startDate: "2020-01", endDate: "2020-03" }),
+    ];
+
+    expect(ids(sortEntriesNewestFirst(items))).toEqual([
+      "y2020",
+      "m2020",
+      "y2019",
+    ]);
+  });
+
+  it("lets a year-only entry be reordered by Sort newest first", () => {
+    const items = [
+      entry("old", { startDate: "2018", endDate: "2019" }),
+      entry("new", { startDate: "2021", endDate: "2022" }),
+    ];
+
+    expect(isNewestFirst(items)).toBe(false);
+    expect(ids(sortEntriesNewestFirst(items))).toEqual(["new", "old"]);
+  });
 });
 
 describe("isNewestFirst", () => {
@@ -139,5 +177,17 @@ describe("dateRangeWarning", () => {
     expect(dateRangeWarning("2024-06", "")).toBeNull();
     expect(dateRangeWarning("2024-06", "2024-05", true)).toBeNull();
     expect(dateRangeWarning("2024-06", "Present")).toBeNull();
+  });
+
+  it("compares year-only dates instead of skipping them", () => {
+    expect(dateRangeWarning("2020", "2018")).toBe(
+      "End date is earlier than start date",
+    );
+    expect(dateRangeWarning("2018", "2020")).toBeNull();
+    expect(dateRangeWarning("2020", "2020")).toBeNull();
+    expect(dateRangeWarning("2020", "2019-12")).toBe(
+      "End date is earlier than start date",
+    );
+    expect(dateRangeWarning("2019-12", "2020")).toBeNull();
   });
 });
